@@ -5,6 +5,8 @@ namespace MonoEngine.Audio
 {
     public class AudioCalculation
     {
+        private const float SPEED_OF_SOUND = 343.0f;
+
         public virtual float CalculateDistanceAttenuation(float distance, float minDistance, float maxDistance)
         {
             if (distance <= minDistance) return 1.0f;
@@ -13,10 +15,10 @@ namespace MonoEngine.Audio
             return MathHelper.Max(1.0f - t, 0.0f);
         }
 
-        public virtual float CalculateDopplerPitch(float sourceVelocityAlongRadial, float listenerVelocityAlongRadial, float originalPitch, float dopplerScale, float speedOfSound = 343.0f)
+        public virtual float CalculateDopplerPitch(float sourceVelocityAlongRadial, float listenerVelocityAlongRadial, float originalPitch, float dopplerScale)
         {
-            float factor = (speedOfSound + listenerVelocityAlongRadial)
-                         / (speedOfSound + sourceVelocityAlongRadial);
+            float factor = (SPEED_OF_SOUND + listenerVelocityAlongRadial)
+                         / (SPEED_OF_SOUND + sourceVelocityAlongRadial);
             float scaledFactor = 1.0f + (factor - 1.0f) * dopplerScale;
             float result = (1.0f + originalPitch) * scaledFactor - 1.0f;
             return MathHelper.Clamp(result, -1.0f, 1.0f);
@@ -42,7 +44,6 @@ namespace MonoEngine.Class
         }
 
         public MonoAudio.SoundEffect Clip;
-        public Transform transform;
 
         public Vector2 Velocity = Vector2.Zero;
 
@@ -58,9 +59,9 @@ namespace MonoEngine.Class
         public Audio.AudioCalculation AudioCalculation = new Audio.AudioCalculation();
 
         private MonoAudio.SoundEffectInstance instance;
-        private Vector2 lastPosition = Vector2.Zero;
+        private Transform transform;
 
-        private const float SPEED_OF_SOUND = 343.0f;
+        private Vector2 lastPosition = Vector2.Zero;
 
         private bool isPlaying = false;
         public bool IsPlaying => isPlaying;

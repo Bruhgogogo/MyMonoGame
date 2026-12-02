@@ -13,10 +13,21 @@ namespace MyMonoGame.Class
     {
         public bool IsGrounded { get; private set; }
 
-        private Transform transform;
-        private ColliderBox colliderBox;
+        public Transform transform;
+        public ColliderBox colliderBox;
 
         private float maxSlopeAngle = MathF.Cos(45.0f * MathFEx.Deg2Rad);
+        public float MaxSlopeAngle
+        {
+            get
+            {
+                return MathF.Acos(maxSlopeAngle);
+            }
+            set
+            {
+                maxSlopeAngle = MathF.Cos(value);
+            }
+        }
 
         public override void Awake()
         {
@@ -37,10 +48,7 @@ namespace MyMonoGame.Class
         {
             IsGrounded = false;
 
-            if (results.Count == 0)
-            {
-                return;
-            }
+            if (results.Count == 0) return;
 
             foreach (var result in results)
             {

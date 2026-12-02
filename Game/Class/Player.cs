@@ -34,10 +34,6 @@ namespace MyMonoGame.Class
         public float VerticalVelocityDamageScale = 2.0f;
         public float HorizontalVelocityDamageScale = 1.0f;
 
-        public Transform transform;
-        public ColliderBox colliderBox;
-        public CharacterController controller;
-
         public Vector2 Velocity = Vector2.Zero;
 
         public bool IsWallSliding { get; private set; }
@@ -68,6 +64,9 @@ namespace MyMonoGame.Class
         private SpriteRenderer rendererSprite;
         private GunScript gunScript;
         private AudioSource audioSource;
+        private Transform transform;
+        private ColliderBox colliderBox;
+        private CharacterController controller;
 
         private Vector2 cameraVelocity = Vector2.Zero;
 
