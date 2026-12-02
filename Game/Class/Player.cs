@@ -93,8 +93,8 @@ namespace MyMonoGame.Class
         {
             GetComponentInChildren(out gunScript);
 
-            Texture2D playerTexture = Engine.ResourceManager.Load<Texture2D>("ExperimentPlushieConstruction");
-            SoundEffect bgm = Engine.ResourceManager.Load<SoundEffect>("Ice");
+            Texture2D playerTexture = Engine.ResourceManager.Load<Texture2D>("Models/Player/ExperimentPlushieConstruction");
+            SoundEffect bgm = Engine.ResourceManager.Load<SoundEffect>("SFX/Ice");
 
             rendererSprite.Texture = playerTexture;
             rendererSprite.Origin = new Vector2(0.5f, 0.5f);
