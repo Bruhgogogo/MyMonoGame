@@ -315,11 +315,14 @@ namespace MonoEngine
                     MonoCollisionActor first = (MonoCollisionActor)pair.First;
                     MonoCollisionActor second = (MonoCollisionActor)pair.Second;
 
-                    Behaviour firstBehaviour = first.GO.GetComponent<Behaviour>() ?? null;
-                    Behaviour secondBehaviour = second.GO.GetComponent<Behaviour>() ?? null;
+                    List<Behaviour> firstBehaviours = first.GO.GetComponents<Behaviour>();
+                    List<Behaviour> secondBehaviours = second.GO.GetComponents<Behaviour>();
 
-                    firstBehaviour?.OnCollision(pair.FirstResult, second.GO);
-                    secondBehaviour?.OnCollision(pair.SecondResult, first.GO);
+                    foreach (Behaviour firstBehaviour in firstBehaviours)
+                        firstBehaviour?.OnCollision(pair.FirstResult, second.GO);
+
+                    foreach (Behaviour secondBehaviour in secondBehaviours)
+                        secondBehaviour?.OnCollision(pair.SecondResult, first.GO);
                 }
             }
 
