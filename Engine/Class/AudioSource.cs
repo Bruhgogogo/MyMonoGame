@@ -59,7 +59,7 @@ namespace MonoEngine.Class
         public Audio.AudioCalculation AudioCalculation = new Audio.AudioCalculation();
 
         private MonoAudio.SoundEffectInstance instance;
-        private Transform transform;
+        public Transform transform;
 
         private Vector2 lastPosition = Vector2.Zero;
 

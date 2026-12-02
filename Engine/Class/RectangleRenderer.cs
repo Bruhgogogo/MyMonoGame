@@ -11,7 +11,7 @@ namespace MonoEngine.Class
         public int SortingLayer = 0;
         public bool Visible = true;
 
-        private Transform transform;
+        public Transform transform;
 
         public override void Awake()
         {

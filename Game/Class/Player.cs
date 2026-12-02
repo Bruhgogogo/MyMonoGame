@@ -64,7 +64,7 @@ namespace MyMonoGame.Class
         private SpriteRenderer rendererSprite;
         private GunScript gunScript;
         private AudioSource audioSource;
-        private Transform transform;
+        public Transform transform;
         private ColliderBox colliderBox;
         private CharacterController controller;
 

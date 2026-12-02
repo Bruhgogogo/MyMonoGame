@@ -13,7 +13,7 @@ namespace MonoEngine.Class
         public int SortingLayer = 0;
         public bool FlipX = false, FlipY = false, Visible = true;
 
-        private Transform transform;
+        public Transform transform;
 
         public override void Awake()
         {

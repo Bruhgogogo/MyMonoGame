@@ -26,6 +26,8 @@ namespace MonoEngine.Class
 
     public class Collider : Behaviour
     {
+        public Transform transform;
+
         private Vector2 positionOffset = Vector2.Zero;
         public Vector2 PositionOffset
         {
@@ -93,7 +95,6 @@ namespace MonoEngine.Class
             }
         }
 
-        protected Transform transform;
         protected Vector2 lastPosition;
         protected Vector2 lastScale;
         protected float lastRotation;
