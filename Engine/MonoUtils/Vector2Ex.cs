@@ -141,16 +141,6 @@ namespace MonoEngine.MonoUtils
             return dir;
         }
 
-        public static float Distance(Vector2 a, Vector2 b)
-        {
-            return Vector2.Distance(a, b);
-        }
-
-        public static float SqrDistance(Vector2 a, Vector2 b)
-        {
-            return Vector2.DistanceSquared(a, b);
-        }
-
         public static Vector2 ClampMagnitude(Vector2 vector, float maxLength)
         {
             float sqrMag = vector.LengthSquared();
@@ -164,12 +154,12 @@ namespace MonoEngine.MonoUtils
 
         public static Vector2 PerpendicularClockwise(Vector2 vector)
         {
-            return new Vector2(vector.Y, -vector.X);
+            return new Vector2(-vector.Y, vector.X);
         }
 
         public static Vector2 PerpendicularCounterClockwise(Vector2 vector)
         {
-            return new Vector2(-vector.Y, vector.X);
+            return new Vector2(vector.Y, -vector.X);
         }
 
         public static Vector2 Project(Vector2 vector, Vector2 onto)
