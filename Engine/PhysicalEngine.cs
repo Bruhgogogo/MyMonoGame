@@ -9,7 +9,6 @@ using MonoGame.Extended.Collisions.Layers;
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace MonoEngine
 {
@@ -52,6 +51,14 @@ namespace MonoEngine
         }
     }
 
+    public struct OverlapResult
+    {
+        public GameObject GameObject;
+        public Vector2 Normal;
+        public Vector2 MinimumTranslationVector;
+        public float PenetrationDepth;
+    }
+
     public struct OverlapParams
     {
         public HashSet<MonoCollisionActor> FilterColliders;
@@ -63,22 +70,6 @@ namespace MonoEngine
             FilterColliders = filterColliders;
             FilterType = filterType;
             BroadPhaseFilterType = broadPhaseFilterType;
-        }
-    }
-
-    public struct OverlapResult
-    {
-        public GameObject GameObject;
-        public Vector2 Normal;
-        public Vector2 MinimumTranslationVector;
-        public float PenetrationDepth;
-
-        public OverlapResult(GameObject gameObject, Vector2 normal, Vector2 minimumTranslationVector, float penetrationDepth)
-        {
-            GameObject = gameObject;
-            Normal = normal;
-            MinimumTranslationVector = minimumTranslationVector;
-            PenetrationDepth = penetrationDepth;
         }
     }
 
@@ -135,7 +126,12 @@ namespace MonoEngine
                     CollisionShape2D shape2D = monoCollisionActor.shape;
                     if (!targetMonoCollisionActor.shape.TryGetCollision(shape2D, out CollisionResult2D result)) continue;
 
-                    OverlapResult collisionQueryResult = new OverlapResult(monoCollisionActor.GO, result.Normal, result.MinimumTranslationVector, result.PenetrationDepth);
+                    OverlapResult collisionQueryResult = new OverlapResult();
+                    collisionQueryResult.GameObject = monoCollisionActor.GO;
+                    collisionQueryResult.MinimumTranslationVector = result.MinimumTranslationVector;
+                    collisionQueryResult.Normal = result.Normal;
+                    collisionQueryResult.PenetrationDepth = result.PenetrationDepth;
+
                     collisionQueryResults.Add(collisionQueryResult);
                 }
             }
@@ -315,11 +311,17 @@ namespace MonoEngine
                     MonoCollisionActor first = (MonoCollisionActor)pair.First;
                     MonoCollisionActor second = (MonoCollisionActor)pair.Second;
 
-                    Behaviour firstBehaviour = first.GO.GetComponent<Behaviour>() ?? null;
-                    Behaviour secondBehaviour = second.GO.GetComponent<Behaviour>() ?? null;
+                    List<Behaviour> firstBehaviours = first.GO.GetComponents<Behaviour>();
+                    List<Behaviour> secondBehaviours = second.GO.GetComponents<Behaviour>();
 
-                    firstBehaviour?.OnCollision(pair.FirstResult, second.GO);
-                    secondBehaviour?.OnCollision(pair.SecondResult, first.GO);
+                    PhysicsBody3D firstPhysicsBody3D = first.GO.GetComponent<PhysicsBody3D>();
+                    PhysicsBody3D secondPhysicsBody3D = second.GO.GetComponent<PhysicsBody3D>();
+
+                    foreach (Behaviour firstBehaviour in firstBehaviours)
+                        firstBehaviour?.OnCollision(pair.FirstResult, second.GO, firstPhysicsBody3D);
+
+                    foreach (Behaviour secondBehaviour in secondBehaviours)
+                        secondBehaviour?.OnCollision(pair.SecondResult, first.GO, secondPhysicsBody3D);
                 }
             }
 

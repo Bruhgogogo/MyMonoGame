@@ -10,6 +10,7 @@ namespace MonoEngine.Class
         public Color TextureColor = Color.White;
         public int SortingLayer = 0;
         public bool Visible = true;
+
         public Transform transform;
 
         public override void Awake()

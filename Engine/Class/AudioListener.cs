@@ -11,13 +11,14 @@ namespace MonoEngine.Class
             Manuel
         }
 
+        public Transform transform;
+
         public static AudioListener Main;
 
         public AudioVelocityUpdateMode Mode = AudioVelocityUpdateMode.Update;
 
         public Vector2 Velocity = Vector2.Zero;
 
-        public Transform transform;
         private Vector2 lastPosition = Vector2.Zero;
 
         public override void Awake()

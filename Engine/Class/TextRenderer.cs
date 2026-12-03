@@ -12,6 +12,7 @@ namespace MonoEngine.Class
         public string Text = "";
         public int SortingLayer = 0;
         public bool FlipX = false, FlipY = false, Visible = true;
+
         public Transform transform;
 
         public override void Awake()
