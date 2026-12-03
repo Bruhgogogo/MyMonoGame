@@ -1,20 +1,14 @@
 ﻿using Microsoft.Xna.Framework;
 
-using MonoEngine;
-using MonoEngine.Class;
 using MonoEngine.MonoUtils;
-
 using System;
 using System.Collections.Generic;
 
-namespace MyMonoGame.Class
+namespace MonoEngine.Class
 {
-    public class CharacterController : Component
+    public sealed class CharacterController : PhysicsBody3D
     {
         public bool IsGrounded { get; private set; }
-
-        public Transform transform;
-        public ColliderBox colliderBox;
 
         private float maxSlopeAngle = MathF.Cos(45.0f * MathFEx.Deg2Rad);
         public float MaxSlopeAngle
@@ -29,19 +23,12 @@ namespace MyMonoGame.Class
             }
         }
 
-        public override void Awake()
+        public void MoveAndSlide(List<OverlapResult> overlapResults, float deltaTime)
         {
-            transform = GetOrAddComponent<Transform>();
-            colliderBox = GetOrAddComponent<ColliderBox>();
-            colliderBox.IsStatic = false;
-        }
-
-        public void MoveAndSlide(List<OverlapResult> overlapResults, ref Vector2 velocity, float deltaTime)
-        {
-            transform.Translate(velocity * deltaTime);
+            transform.Translate(Velocity * deltaTime);
 
             ResolveCollision(overlapResults);
-            ClipVelocity(overlapResults, ref velocity);
+            ClipVelocity(overlapResults);
         }
 
         private void ResolveCollision(List<OverlapResult> results)
@@ -59,11 +46,11 @@ namespace MyMonoGame.Class
             }
         }
 
-        private void ClipVelocity(List<OverlapResult> results, ref Vector2 velocity)
+        private void ClipVelocity(List<OverlapResult> results)
         {
             if (results.Count == 0) return;
 
-            Vector2 copyVelocity = velocity;
+            Vector2 copyVelocity = Velocity;
 
             for (int i = 0; i < 4; i++)
             {
@@ -81,7 +68,7 @@ namespace MyMonoGame.Class
             }
 
             Vector2Ex.ApplyDeadZoneRef(ref copyVelocity, 1e-3f);
-            velocity = copyVelocity;
+            Velocity = copyVelocity;
         }
     }
 }

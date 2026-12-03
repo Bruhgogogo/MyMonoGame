@@ -2,20 +2,22 @@
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+
 using MonoEngine;
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
-using MonoGame.Extended;
+
+using Engine = MonoEngine.MonoEngine;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using Engine = MonoEngine.MonoEngine;
 
 namespace MyMonoGame.Class
 {
     public class PlayerScript : Behaviour
     {
-        public float Speed = 5.0f;
+        public float Speed = 6.0f;
         public float MoveBackwardPenaltyFactor = 0.7f;
 
         public float GroundAccel = 6.0f;
@@ -33,8 +35,6 @@ namespace MyMonoGame.Class
 
         public float VerticalVelocityDamageScale = 2.0f;
         public float HorizontalVelocityDamageScale = 1.0f;
-
-        public Vector2 Velocity = Vector2.Zero;
 
         public bool IsWallSliding { get; private set; }
         public bool IsFacingRight { get; private set; }
@@ -85,7 +85,6 @@ namespace MyMonoGame.Class
             controller = GetOrAddComponent<CharacterController>();
             audioSource = GetOrAddComponent<AudioSource>();
 
-            colliderBox.IsStatic = false;
             audioSource.Is3D = true;
         }
 
@@ -168,7 +167,7 @@ namespace MyMonoGame.Class
             bool isMovingBackward = ((IsFacingRight && moveInput < 0) || (!IsFacingRight && moveInput > 0)) && IsGrounded;
             float speed = Speed * (isMovingBackward ? MoveBackwardPenaltyFactor : 1.0f);
             float accel = IsGrounded ? GroundAccel : AirAccel;
-            Velocity.X += moveInput * speed * accel * deltaTime;
+            controller.Velocity.X += moveInput * speed * accel * deltaTime;
         }
 
         private void ProcessJumpRequest()
@@ -190,26 +189,26 @@ namespace MyMonoGame.Class
                 jumpForce.Y = JumpForce * 0.75f;
             }
 
-            Velocity.X += jumpForce.X;
-            Velocity.Y = jumpForce.Y;
+            controller.Velocity.X += jumpForce.X;
+            controller.Velocity.Y = jumpForce.Y;
         }
 
         private void ApplyFriction(float deltaTime)
         {
             float fric = IsGrounded ? GroundFric : AirFric;
-            Velocity.X *= MathF.Exp(-fric * deltaTime);
+            controller.Velocity.X *= MathF.Exp(-fric * deltaTime);
         }
 
         private void ApplyGravity(float deltaTime)
         {
             if (IsWallSliding)
             {
-                Velocity.Y = MathFEx.MoveTowards(Velocity.Y, -WallSlideGravity, 5.0f * deltaTime);
+                controller.Velocity.Y = MathFEx.MoveTowards(controller.Velocity.Y, -WallSlideGravity, 5.0f * deltaTime);
                 return;
             }
 
             if (!IsGrounded)
-                Velocity.Y -= Gravity * deltaTime;
+                controller.Velocity.Y -= Gravity * deltaTime;
         }
 
         private void ApplyPhysicsDamage(List<OverlapResult> collisionResult)
@@ -218,11 +217,22 @@ namespace MyMonoGame.Class
 
             if (collision && !wasCollision && IsAlive())
             {
-                float overbounceX = MathF.Abs(Velocity.X) - MaxSafeHorizontalSpeed;
+                Vector2 collisionVelocity = Vector2.Zero;
+                foreach (OverlapResult result in collisionResult)
+                {
+                    PhysicsBody3D physicsBody = result.GameObject.GetComponent<PhysicsBody3D>();
+
+                    if (physicsBody != null)
+                        collisionVelocity += physicsBody.Velocity;
+                }
+
+                Vector2 relativeVelocity = Vector2Ex.Abs(controller.Velocity - collisionVelocity);
+
+                float overbounceX = relativeVelocity.X - MaxSafeHorizontalSpeed;
                 if (overbounceX > 0)
                     damageInThisFrame += HorizontalVelocityDamageScale * (overbounceX * overbounceX);
 
-                float overbounceY = MathF.Abs(Velocity.Y) - MaxSafeVerticalSpeed;
+                float overbounceY = relativeVelocity.Y - MaxSafeVerticalSpeed;
                 if (overbounceY > 0)
                     damageInThisFrame += VerticalVelocityDamageScale * (overbounceY * overbounceY);
             }
@@ -254,7 +264,7 @@ namespace MyMonoGame.Class
 
             ApplyPhysicsDamage(collisionResult);
 
-            controller.MoveAndSlide(collisionResult, ref Velocity, deltaTime);
+            controller.MoveAndSlide(collisionResult, deltaTime);
 
             ProcessWallSlide(collisionResult);
         }

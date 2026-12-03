@@ -205,39 +205,9 @@ namespace MonoEngine.MonoUtils
             );
         }
 
-        public static Vector2 CatmullRom(Vector2 v0, Vector2 v1, Vector2 v2, Vector2 v3, float t)
+        public static Vector2 Abs(Vector2 vector)
         {
-            float t2 = t * t;
-            float t3 = t2 * t;
-            return 0.5f * (
-                (2f * v1) +
-                (-v0 + v2) * t +
-                (2f * v0 - 5f * v1 + 4f * v2 - v3) * t2 +
-                (-v0 + 3f * v1 - 3f * v2 + v3) * t3
-            );
-        }
-
-        public static Vector2 Hermite(Vector2 v1, Vector2 t1, Vector2 v2, Vector2 t2, float s)
-        {
-            float s2 = s * s;
-            float s3 = s2 * s;
-            float h1 = 2f * s3 - 3f * s2 + 1f;
-            float h2 = -2f * s3 + 3f * s2;
-            float h3 = s3 - 2f * s2 + s;
-            float h4 = s3 - s2;
-            return h1 * v1 + h2 * v2 + h3 * t1 + h4 * t2;
-        }
-
-        public static Vector2 QuadraticBezier(Vector2 p0, Vector2 p1, Vector2 p2, float t)
-        {
-            float u = 1f - t;
-            return u * u * p0 + 2f * u * t * p1 + t * t * p2;
-        }
-
-        public static Vector2 CubicBezier(Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3, float t)
-        {
-            float u = 1f - t;
-            return u * u * u * p0 + 3f * u * u * t * p1 + 3f * u * t * t * p2 + t * t * t * p3;
+            return new Vector2(MathF.Abs(vector.X), MathF.Abs(vector.Y));
         }
     }
 }

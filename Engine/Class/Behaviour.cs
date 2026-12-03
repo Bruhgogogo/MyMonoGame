@@ -15,6 +15,6 @@ namespace MonoEngine.Class
         public virtual void Start() { }
         public virtual void Update(GameTime gameTime) { }
         public virtual void FixedUpdate(GameTime gameTime) { }
-        public virtual void OnCollision(CollisionResult2D collisionResult, GameObject collisionGameObject) { }
+        public virtual void OnCollision(CollisionResult2D collisionResult, GameObject collisionGameObject, PhysicsBody3D collisionPhysicsBody3D) { }
     }
 }
