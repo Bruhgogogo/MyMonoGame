@@ -11,7 +11,6 @@ using Engine = MonoEngine.MonoEngine;
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 
 namespace MyMonoGame.Class
 {
@@ -28,7 +27,7 @@ namespace MyMonoGame.Class
 
         public float Gravity = 9.8f;
         public float WallSlideGravity = 3.0f;
-        public float JumpForce = 5.0f;
+        public float JumpForce = 4.0f;
 
         public float MaxSafeVerticalSpeed = 8.0f;
         public float MaxSafeHorizontalSpeed = 6.0f;
@@ -61,7 +60,7 @@ namespace MyMonoGame.Class
             set => maxWallSlidingThreshold = MathF.Cos(value);
         }
 
-        private SpriteRenderer rendererSprite;
+        private SpriteRenderer spriteRenderer;
         private GunScript gunScript;
         private AudioSource audioSource;
         public Transform transform;
@@ -80,7 +79,7 @@ namespace MyMonoGame.Class
         public override void Awake()
         {
             transform = GetOrAddComponent<Transform>();
-            rendererSprite = GetOrAddComponent<SpriteRenderer>();
+            spriteRenderer = GetOrAddComponent<SpriteRenderer>();
             colliderBox = GetOrAddComponent<ColliderBox>();
             controller = GetOrAddComponent<CharacterController>();
             audioSource = GetOrAddComponent<AudioSource>();
@@ -95,8 +94,8 @@ namespace MyMonoGame.Class
             Texture2D playerTexture = Engine.ResourceManager.Load<Texture2D>("Models/Player/ExperimentPlushieConstruction");
             SoundEffect bgm = Engine.ResourceManager.Load<SoundEffect>("SFX/Ice");
 
-            rendererSprite.Texture = playerTexture;
-            rendererSprite.Origin = new Vector2(0.5f, 0.5f);
+            spriteRenderer.Texture = playerTexture;
+            spriteRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             transform.Position = new Vector2(45.0f, 0.0f);
             transform.Scale = new Vector2(0.78f, 0.97f);
@@ -113,11 +112,13 @@ namespace MyMonoGame.Class
 
         private bool IsAlive() => health > 0;
 
-        private bool IsMouseOnTheRight(float x)
+        private Vector2 GetMouseWorldPos(MouseState mouseState)
         {
             Camera camera = Camera.Main;
-            if (!camera) return x > transform.Position.X;
-            return camera.ScreenToWorld(new Vector2(x, 0.0f)).X > transform.Position.X;
+
+            if (!camera) return Vector2.Zero;
+
+            return camera.ScreenToWorld(new Vector2(mouseState.X, mouseState.Y));
         }
 
         private void ProcessMove(KeyboardState keyboardState)
@@ -132,10 +133,16 @@ namespace MyMonoGame.Class
             if (keyboardState.IsKeyDown(Keys.Space)) jumpRequested = true;
         }
 
-        private void ProcessLook(MouseState mouseState)
+        private void ProcessLook(Vector2 mouseWorldPos)
         {
-            IsFacingRight = IsMouseOnTheRight(mouseState.X);
-            rendererSprite.FlipX = IsFacingRight;
+            IsFacingRight = mouseWorldPos.X > transform.Position.X;
+
+            spriteRenderer.FlipX = IsFacingRight;
+            gunScript.Flip = IsFacingRight;
+
+            float angle = Vector2Ex.Angle(transform.Position, mouseWorldPos);
+            gunScript.transform.LocalRotation = angle;
+            gunScript.transform.LocalPosition = Vector2.Rotate(gunScript.WeaponOffset, angle);
         }
 
         private void ProcessWeapon(KeyboardState keyboardState, MouseState mouseState)
@@ -146,10 +153,7 @@ namespace MyMonoGame.Class
                 Camera camera = Camera.Main;
                 if (!camera) return;
 
-                Vector2 mouseWorldPos = camera.ScreenToWorld(new Vector2(mouseState.X, mouseState.Y));
-                Vector2 origin = transform.Position;
-                Vector2 direction = Vector2Ex.DirectionTo(origin, mouseWorldPos);
-                gunScript.Shoot(origin, direction);
+                gunScript.Shoot();
             }
         }
 
@@ -157,7 +161,7 @@ namespace MyMonoGame.Class
         {
             if (!IsAlive()) return;
 
-            ProcessLook(mouseState);
+            ProcessLook(GetMouseWorldPos(mouseState));
             ProcessWeapon(keyboardState, mouseState);
             ProcessMove(keyboardState);
         }
@@ -185,8 +189,8 @@ namespace MyMonoGame.Class
 
             if (IsWallSliding)
             {
-                jumpForce.X = JumpNormalX * JumpForce * 0.25f;
-                jumpForce.Y = JumpForce * 0.75f;
+                jumpForce.X = JumpNormalX * JumpForce * 0.2f;
+                jumpForce.Y = JumpForce * 0.8f;
             }
 
             controller.Velocity.X += jumpForce.X;
@@ -271,15 +275,10 @@ namespace MyMonoGame.Class
 
         private void ApplyDamage()
         {
-            Health -= damageInThisFrame;
-            damageInThisFrame = 0.0f;
-        }
-
-        private void ProcessDamage()
-        {
             if (!IsAlive()) return;
 
-            ApplyDamage();
+            Health -= damageInThisFrame;
+            damageInThisFrame = 0.0f;
         }
 
         private void ProcessDeath(float deltaTime)
@@ -310,12 +309,10 @@ namespace MyMonoGame.Class
             KeyboardState keyboardState = Keyboard.GetState();
             ProcessInput(keyboardState, mouseState);
 
-            ProcessDamage();
+            ApplyDamage();
 
             ProcessDeath(deltaTime);
             CameraFollow(deltaTime);
-
-            Debug.WriteLine(health);
         }
 
         public override void FixedUpdate(GameTime gameTime)
