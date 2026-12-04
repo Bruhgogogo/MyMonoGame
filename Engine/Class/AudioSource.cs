@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using MonoAudio = Microsoft.Xna.Framework.Audio;
 
 namespace MonoEngine.Audio
@@ -58,8 +59,11 @@ namespace MonoEngine.Class
 
         public Audio.AudioCalculation AudioCalculation = new Audio.AudioCalculation();
 
-        private MonoAudio.SoundEffectInstance instance;
         public Transform transform;
+
+        private readonly List<MonoAudio.SoundEffectInstance> instances = new List<MonoAudio.SoundEffectInstance>();
+
+        private MonoAudio.SoundEffectInstance instance;
 
         private Vector2 lastPosition = Vector2.Zero;
 
@@ -100,42 +104,70 @@ namespace MonoEngine.Class
             instance.Pitch = Pitch;
             instance.IsLooped = Loop;
 
+            instances.Add(instance);
             instance.Play();
+            isPlaying = true;
+        }
+
+        public void PlayNoneBlock()
+        {
+            if (Clip == null) return;
+
+            MonoAudio.SoundEffectInstance tempInstance = Clip.CreateInstance();
+            tempInstance.Volume = Volume;
+            tempInstance.Pitch = Pitch;
+            tempInstance.IsLooped = false;
+
+            instances.Add(tempInstance);
+            tempInstance.Play();
             isPlaying = true;
         }
 
         public void Stop()
         {
-            if (AudioInstanceExist())
+            for (int i = instances.Count - 1; i >= 0; i--)
             {
-                instance.Stop();
-                instance.Dispose();
-                instance = null;
+                MonoAudio.SoundEffectInstance inst = instances[i];
+                if (inst != null && !inst.IsDisposed)
+                {
+                    inst.Stop();
+                    inst.Dispose();
+                }
+                instances.RemoveAt(i);
             }
+            instance = null;
             isPlaying = false;
         }
 
         public void Pause()
         {
-            if (AudioInstanceExist() && isPlaying)
+            for (int i = instances.Count - 1; i >= 0; i--)
             {
-                instance.Pause();
-                isPlaying = false;
+                MonoAudio.SoundEffectInstance inst = instances[i];
+                if (inst != null && !inst.IsDisposed && inst.State == MonoAudio.SoundState.Playing)
+                {
+                    inst.Pause();
+                }
             }
+            isPlaying = false;
         }
 
         public void Resume()
         {
-            if (AudioInstanceExist() && !isPlaying)
+            for (int i = instances.Count - 1; i >= 0; i--)
             {
-                instance.Resume();
-                isPlaying = true;
+                MonoAudio.SoundEffectInstance inst = instances[i];
+                if (inst != null && !inst.IsDisposed && inst.State == MonoAudio.SoundState.Paused)
+                {
+                    inst.Resume();
+                }
             }
+            isPlaying = instances.Count > 0;
         }
 
         public override void Update(GameTime gameTime)
         {
-            if (!Is3DValid() || !AudioInstanceExist() || !isPlaying)
+            if (!Is3DValid())
                 return;
 
             if (Mode == AudioVelocityUpdateMode.Update)
@@ -143,17 +175,31 @@ namespace MonoEngine.Class
                 CalculateVelocity(gameTime);
             }
 
-            UpdateDopplerAndAttenuation();
-
-            if (!Loop && instance.State == MonoAudio.SoundState.Stopped)
+            for (int i = instances.Count - 1; i >= 0; i--)
             {
-                isPlaying = false;
+                MonoAudio.SoundEffectInstance inst = instances[i];
+
+                if (inst == null || inst.IsDisposed)
+                {
+                    instances.RemoveAt(i);
+                    continue;
+                }
+
+                UpdateDopplerAndAttenuation(inst);
+
+                if (!inst.IsLooped && inst.State == MonoAudio.SoundState.Stopped)
+                {
+                    inst.Dispose();
+                    instances.RemoveAt(i);
+                }
             }
+
+            isPlaying = instances.Count > 0;
         }
 
         public override void FixedUpdate(GameTime gameTime)
         {
-            if (!Is3DValid() || !AudioInstanceExist() || !isPlaying)
+            if (!Is3DValid())
                 return;
 
             if (Mode == AudioVelocityUpdateMode.FixedUpdate)
@@ -184,7 +230,7 @@ namespace MonoEngine.Class
             lastPosition = transform.Position;
         }
 
-        private void UpdateDopplerAndAttenuation()
+        private void UpdateDopplerAndAttenuation(MonoAudio.SoundEffectInstance inst)
         {
             AudioListener mainListener = AudioListener.Main;
             if (!mainListener || !mainListener.transform)
@@ -193,26 +239,20 @@ namespace MonoEngine.Class
             Vector2 relativePos = transform.Position - mainListener.transform.Position;
             float distance = relativePos.Length();
 
-            float dopplerPitch = 0.0f;
+            float dopplerPitch = Pitch;
+
             if (distance > 0.001f)
             {
                 Vector2 radialDir = relativePos / distance;
-                Vector2 normalizedAudioVelocity = Velocity;
-                Vector2 normalizedListenerVelocity = mainListener.Velocity;
 
-                float sourceRadialVel = Vector2.Dot(normalizedAudioVelocity, radialDir);
-                float listenerRadialVel = Vector2.Dot(normalizedListenerVelocity, radialDir);
+                float sourceRadialVel = Vector2.Dot(Velocity, radialDir);
+                float listenerRadialVel = Vector2.Dot(mainListener.Velocity, radialDir);
 
                 dopplerPitch = AudioCalculation.CalculateDopplerPitch(sourceRadialVel, listenerRadialVel, Pitch, DopplerScale);
             }
-            else
-            {
-                dopplerPitch = Pitch;
-            }
 
-            instance.Volume = AudioCalculation.CalculateVolumeFactor(distance, MinDistance, MaxDistance, Volume, dopplerPitch);
-
-            instance.Pitch = dopplerPitch;
+            inst.Volume = AudioCalculation.CalculateVolumeFactor(distance, MinDistance, MaxDistance, Volume, dopplerPitch);
+            inst.Pitch = dopplerPitch;
         }
 
         protected override void OnDestroy()

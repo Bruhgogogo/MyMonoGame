@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace MonoEngine.Class
 {
-    public sealed class CharacterController : PhysicsBody3D
+    public sealed class CharacterController : PhysicsBody
     {
         public bool IsGrounded { get; private set; }
 

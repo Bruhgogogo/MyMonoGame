@@ -61,7 +61,7 @@ namespace MyMonoGame.Class
         }
 
         private SpriteRenderer spriteRenderer;
-        private GunScript gunScript;
+        private BaseWeaponScript weaponScript;
         private AudioSource audioSource;
         public Transform transform;
         private ColliderBox colliderBox;
@@ -89,7 +89,7 @@ namespace MyMonoGame.Class
 
         public override void Start()
         {
-            GetComponentInChildren(out gunScript);
+            GetComponentInChildren(out weaponScript);
 
             Texture2D playerTexture = Engine.ResourceManager.Load<Texture2D>("Models/Player/ExperimentPlushieConstruction");
             SoundEffect bgm = Engine.ResourceManager.Load<SoundEffect>("SFX/Ice");
@@ -138,22 +138,20 @@ namespace MyMonoGame.Class
             IsFacingRight = mouseWorldPos.X > transform.Position.X;
 
             spriteRenderer.FlipX = IsFacingRight;
-            gunScript.Flip = IsFacingRight;
+            weaponScript.Flip = IsFacingRight;
 
             float angle = Vector2Ex.Angle(transform.Position, mouseWorldPos);
-            gunScript.transform.LocalRotation = angle;
-            gunScript.transform.LocalPosition = Vector2.Rotate(gunScript.WeaponOffset, angle);
+            weaponScript.transform.LocalRotation = angle;
+            weaponScript.transform.LocalPosition = Vector2.Rotate(weaponScript.WeaponOffset, angle);
         }
 
         private void ProcessWeapon(KeyboardState keyboardState, MouseState mouseState)
         {
-            if (!gunScript) return;
+            if (!weaponScript) return;
+
             if (mouseState.LeftButton == ButtonState.Pressed)
             {
-                Camera camera = Camera.Main;
-                if (!camera) return;
-
-                gunScript.Shoot();
+                weaponScript.Shoot();
             }
         }
 
@@ -224,7 +222,7 @@ namespace MyMonoGame.Class
                 Vector2 collisionVelocity = Vector2.Zero;
                 foreach (OverlapResult result in collisionResult)
                 {
-                    PhysicsBody3D physicsBody = result.GameObject.GetComponent<PhysicsBody3D>();
+                    PhysicsBody physicsBody = result.GameObject.GetComponent<PhysicsBody>();
 
                     if (physicsBody != null)
                         collisionVelocity += physicsBody.Velocity;

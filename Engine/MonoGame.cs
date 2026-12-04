@@ -12,6 +12,22 @@ using System.Collections.Generic;
 
 namespace MonoEngine
 {
+    public sealed class Time
+    {
+        private float time = 0.0f;
+        private float unscaledTime = 0.0f;
+
+        public float TimeScale = 1.0f;
+        public float CurrentTime => time;
+        public float CurrentUnscaledTime => unscaledTime;
+
+        public void AddTime(float deltaTime)
+        {
+            time += deltaTime * TimeScale;
+            unscaledTime += deltaTime;
+        }
+    }
+
     public sealed class MonoEngine : Game
     {
         static public SpriteBatch SpriteBatch { get; private set; }
@@ -73,6 +89,7 @@ namespace MonoEngine
         static public List<Behaviour> BehaviourList { get; private set; }
         static public List<GCObject> PendingGCList { get; private set; }
         static public ContentManager ResourceManager { get; private set; }
+        static public Time TimeManager { get; private set; }
 
         static private MonoEngine MainGameInstance;
         static private PhysicalEngine physicalEngine;
@@ -121,6 +138,8 @@ namespace MonoEngine
             RendererList = new List<Renderer>(DEFAULT_RENDERER_LIST_SIZE);
             BehaviourList = new List<Behaviour>(DEFAULT_BEHAVIOUR_LIST_SIZE);
             PendingGCList = new List<GCObject>(DEFAULT_GC_LIST_SIZE);
+
+            TimeManager = new Time();
 
             LoadScene();
         }
@@ -198,6 +217,9 @@ namespace MonoEngine
 
         private void UpdateWorld(GameTime gameTime)
         {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            TimeManager.AddTime(deltaTime);
+
             for (int i = BehaviourList.Count - 1; i >= 0; i--)
             {
                 Behaviour behaviour = BehaviourList[i];
@@ -244,7 +266,7 @@ namespace MonoEngine
             playerObject.AddComponent<PlayerScript>();
 
             GameObject gunObject = new GameObject("Gun");
-            gunObject.AddComponent<GunScript>();
+            gunObject.AddComponent<BaseWeaponScript>();
             gunObject.Parent = playerObject;
 
             GameObject cameraObject = new GameObject("Camera");

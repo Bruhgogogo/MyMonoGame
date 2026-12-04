@@ -314,8 +314,8 @@ namespace MonoEngine
                     List<Behaviour> firstBehaviours = first.GO.GetComponents<Behaviour>();
                     List<Behaviour> secondBehaviours = second.GO.GetComponents<Behaviour>();
 
-                    PhysicsBody3D firstPhysicsBody3D = first.GO.GetComponent<PhysicsBody3D>();
-                    PhysicsBody3D secondPhysicsBody3D = second.GO.GetComponent<PhysicsBody3D>();
+                    PhysicsBody firstPhysicsBody3D = first.GO.GetComponent<PhysicsBody>();
+                    PhysicsBody secondPhysicsBody3D = second.GO.GetComponent<PhysicsBody>();
 
                     foreach (Behaviour firstBehaviour in firstBehaviours)
                         firstBehaviour?.OnCollision(pair.FirstResult, second.GO, firstPhysicsBody3D);

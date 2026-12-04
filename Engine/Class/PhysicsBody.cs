@@ -2,7 +2,7 @@
 
 namespace MonoEngine.Class
 {
-    public class PhysicsBody3D : Component
+    public class PhysicsBody : Component
     {
         public Vector2 Velocity = Vector2.Zero;
 
