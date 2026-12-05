@@ -13,16 +13,19 @@ namespace MyMonoGame.Class
         const float MOA2Rad = 0.00029088821f;
         const float Rad2MOA = 3437.7468f;
 
-        public static void FireBullet(Vector2 origin, Vector2 direction, float maxDistance, float MOA, RaycastParams raycastParams)
+        public static void FireBullet(Vector2 origin, Vector2 direction, float maxDistance, float MOA, int numOfBullets, RaycastParams raycastParams)
         {
-            float randomFactor = Random.Shared.NextSingle() * 2.0f - 1.0f;
-            float halfAngle = MOA * MOA2Rad * 0.5f;
-            Vector2 randomedDirection = Vector2Ex.Rotate(direction, halfAngle * randomFactor);
+            for (int i = 0; i < numOfBullets; i++)
+            {
+                float randomFactor = Random.Shared.NextSingle() * 2.0f - 1.0f;
+                float halfAngle = MOA * MOA2Rad * 0.5f;
+                Vector2 randomedDirection = Vector2Ex.Rotate(direction, halfAngle * randomFactor);
 
-            RaycastResult raycastResult = PhysicalEngine.Raycast(origin, randomedDirection * maxDistance, raycastParams);
-            if (!raycastResult.Hit) return;
+                RaycastResult raycastResult = PhysicalEngine.Raycast(origin, randomedDirection * maxDistance, raycastParams);
+                if (!raycastResult.Hit) return;
 
-            Debug.WriteLine(raycastResult.ContactPoint);
+                Debug.WriteLine(raycastResult.ContactPoint);
+            }
         }
     }
 }

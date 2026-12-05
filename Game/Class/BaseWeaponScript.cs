@@ -15,6 +15,12 @@ namespace MyMonoGame.Class
 {
     public class BaseWeaponScript : Behaviour
     {
+        protected enum FireMode
+        {
+            Semi,
+            Auto
+        }
+
         public Transform transform;
 
         public Vector2 WeaponOffset = Vector2.Zero;
@@ -31,14 +37,22 @@ namespace MyMonoGame.Class
         protected Vector2 FireAttachmentOffset = Vector2.Zero;
 
         protected float nextFireTime = Engine.TimeManager.CurrentTime;
+        protected float nextReloadTime = Engine.TimeManager.CurrentTime;
+
         protected float MOA = 0.0f;
         protected float RPM = 1.0f;
         protected float MaxDistance = 0.0f;
+
+        protected float ReloadTime = 0.0f;
+
+        protected FireMode CurrentFireMode = FireMode.Semi;
+
         protected int MaxClips = 0;
         protected int MaxAmmos = 0;
         protected int ChamberedClip = 0;
-        protected int currentClips = 0;
-        protected int currentAmmos = 0;
+        protected int ClipCostPerShoot = 0;
+
+        protected int NumberOfBullets = 0;
 
         private SpriteRenderer spriteRenderer;
 
@@ -47,6 +61,10 @@ namespace MyMonoGame.Class
 
         private AudioSource fireAudioSource;
         private AudioSource dryFireAudioSource;
+
+        private bool semiAutoLock = false;
+        private int currentClips = 0;
+        private int currentAmmos = 0;
 
         public override void Awake()
         {
@@ -115,19 +133,84 @@ namespace MyMonoGame.Class
             SetAmmos(currentAmmos - number);
         }
 
-        public virtual void PrimaryAttackHold() { }
+        public virtual void PrimaryAttackHold() 
+        {
+            if (!CanPrimaryAttack())
+                return;
 
-        public virtual void PrimaryAttackRelease() { }
+            if (CurrentFireMode == FireMode.Semi)
+                semiAutoLock = true;
 
-        public virtual void Reload() { }
+            SetNextFireTime(60.0f / RPM);
+            SetNextReloadTime(60.0f / RPM);
+            TakeClips(ClipCostPerShoot);
+            PlayFireSound();
+            FireBullet();
+        }
 
-        protected virtual void FireBullet() { }
+        public virtual void PrimaryAttackRelease() 
+        {
+            semiAutoLock = false;
+        }
+
+        public virtual void Reload()
+        {
+            if (!CanReload())
+                return;
+
+            bool isEmptyReload = GetClips() == 0;
+
+            int ammoDelta = MaxClips - GetClips();
+            if (!isEmptyReload) ammoDelta += ChamberedClip;
+
+            int canTake = int.Min(ammoDelta, GetAmmos());
+            if (canTake == 0) return;
+
+            TakeClips(-canTake);
+            TakeAmmos(canTake);
+        }
 
         protected virtual RaycastParams GetWeaponRaycastParams() { return new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All); }
 
-        protected virtual bool CanPrimaryAttack() { return false; }
+        protected virtual bool CanPrimaryAttack()
+        {
+            if (Engine.TimeManager.CurrentTime < GetNextFireTime())
+                return false;
 
-        protected virtual bool CanReload() { return false; }
+            if (GetClips() == 0)
+            {
+                DryFire();
+                return false;
+            }
+
+            if (semiAutoLock)
+                return false;
+
+            return true;
+        }
+
+        protected virtual bool CanReload()
+        {
+            if (Engine.TimeManager.CurrentTime < GetNextReloadTime())
+                return false;
+
+            if (GetClips() == MaxClips + ChamberedClip)
+                return false;
+
+            if (GetAmmos() == 0)
+                return false;
+
+            return true;
+        }
+
+        protected virtual void FireBullet()
+        {
+            RaycastParams raycastParams = GetWeaponRaycastParams();
+            Vector2 origin = GetFirePos();
+            Vector2 direction = GetFireDirection(origin);
+
+            BulletManager.FireBullet(origin, direction, MaxDistance, MOA, NumberOfBullets, raycastParams);
+        }
 
         protected virtual void PlayFireSound()
         {
@@ -147,6 +230,16 @@ namespace MyMonoGame.Class
         protected virtual void SetNextFireTime(float duration)
         {
             nextFireTime = Engine.TimeManager.CurrentTime + duration;
+        }
+
+        protected virtual float GetNextReloadTime()
+        {
+            return nextReloadTime;
+        }
+
+        protected virtual void SetNextReloadTime(float duration)
+        {
+            nextReloadTime = Engine.TimeManager.CurrentTime + duration;
         }
 
         protected virtual Vector2 GetFirePos()

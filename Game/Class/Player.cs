@@ -61,7 +61,7 @@ namespace MyMonoGame.Class
         }
 
         private SpriteRenderer spriteRenderer;
-        private M1911 weaponScript;
+        private M1014 weaponScript;
         private AudioSource audioSource;
         public Transform transform;
         private ColliderBox colliderBox;

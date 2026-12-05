@@ -105,3 +105,10 @@
 /processorParam:Version=3.8.5.1
 /build:SFX/Weapons/PistolFire.wav
 
+#begin SFX/Weapons/ShotgunFire.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:SFX/Weapons/ShotgunFire.wav
+
