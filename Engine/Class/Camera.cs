@@ -41,5 +41,15 @@ namespace MonoEngine.Class
 
             return new Vector2(worldPos.X, -worldPos.Y); // We're Y-Up, yeah that's why we need native it
         }
+
+        public Vector2 WorldToScreen(Vector2 worldPos)
+        {
+            Vector3 worldPos3 = new Vector3(worldPos.X, -worldPos.Y, 0f);
+
+            Matrix viewMatrix = GetViewMatrix();
+            Vector3 screenPos = Vector3.Transform(worldPos3, viewMatrix);
+
+            return new Vector2(screenPos.X, screenPos.Y);
+        }
     }
 }

@@ -61,7 +61,7 @@ namespace MyMonoGame.Class
         }
 
         private SpriteRenderer spriteRenderer;
-        private BaseWeaponScript weaponScript;
+        private M1911 weaponScript;
         private AudioSource audioSource;
         public Transform transform;
         private ColliderBox colliderBox;
@@ -136,8 +136,10 @@ namespace MyMonoGame.Class
         private void ProcessLook(Vector2 mouseWorldPos)
         {
             IsFacingRight = mouseWorldPos.X > transform.Position.X;
-
             spriteRenderer.FlipX = IsFacingRight;
+
+            if (!weaponScript) return;
+
             weaponScript.Flip = IsFacingRight;
 
             float angle = Vector2Ex.Angle(transform.Position, mouseWorldPos);
@@ -150,9 +152,12 @@ namespace MyMonoGame.Class
             if (!weaponScript) return;
 
             if (mouseState.LeftButton == ButtonState.Pressed)
-            {
-                weaponScript.Shoot();
-            }
+                weaponScript.PrimaryAttackHold();
+            else if (mouseState.LeftButton == ButtonState.Released)
+                weaponScript.PrimaryAttackRelease();
+
+            if (keyboardState.IsKeyDown(Keys.R))
+                weaponScript.Reload();
         }
 
         private void ProcessInput(KeyboardState keyboardState, MouseState mouseState)

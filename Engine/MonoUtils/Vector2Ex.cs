@@ -69,12 +69,6 @@ namespace MonoEngine.MonoUtils
             return SmoothDamp(current, target, ref currentVelocity, smoothTime, float.PositiveInfinity, deltaTime);
         }
 
-        public static Vector2 ScreenToWorld(Vector2 screenPos, Camera camera)
-        {
-            Vector2 offset = screenPos - MonoEngine.ViewportSize * 0.5f;
-            return camera.transform.Position + offset / camera.transform.Scale;
-        }
-
         public static Vector2 Lerp(Vector2 a, Vector2 b, float t)
         {
             t = MathHelper.Clamp(t, 0f, 1f);

@@ -2,50 +2,69 @@
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+
 using MonoEngine;
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
+
 using Engine = MonoEngine.MonoEngine;
+
+using System.Collections.Generic;
 
 namespace MyMonoGame.Class
 {
     public class BaseWeaponScript : Behaviour
     {
         public Transform transform;
-        public SpriteRenderer spriteRenderer;
-        public Texture2D WeaponTexture = Engine.ResourceManager.Load<Texture2D>("Models/Weapons/Pistol");
-        public SoundEffect FireSound = Engine.ResourceManager.Load<SoundEffect>("SFX/Weapons/PistolFire");
 
-        public Vector2 WeaponOffset = new Vector2(0.8f, 0.0f);
-        public Vector2 WeaponScale = new Vector2(0.9f, 0.75f);
-        public Vector2 FireAttachmentOffset = new Vector2(0.45f, 0.0f);
+        public Vector2 WeaponOffset = Vector2.Zero;
 
         public bool Flip = false;
-        public float MOA = 7.0f;
-        public float RPM = 600.0f;
-        public float MaxDistance = 1500.0f;
+
+        protected Texture2D WeaponTexture;
+
+        protected SoundEffect FireSound;
+        protected SoundEffect DryFireSound;
+        protected SoundEffect ReloadSound;
+
+        protected Vector2 WeaponScale = Vector2.Zero;
+        protected Vector2 FireAttachmentOffset = Vector2.Zero;
 
         protected float nextFireTime = Engine.TimeManager.CurrentTime;
+        protected float MOA = 0.0f;
+        protected float RPM = 1.0f;
+        protected float MaxDistance = 0.0f;
+        protected int MaxClips = 0;
+        protected int MaxAmmos = 0;
+        protected int ChamberedClip = 0;
+        protected int currentClips = 0;
+        protected int currentAmmos = 0;
+
+        private SpriteRenderer spriteRenderer;
 
         private GameObject fireAttachmentObject;
         private Transform fireAttachmentTransform;
+
         private AudioSource fireAudioSource;
+        private AudioSource dryFireAudioSource;
 
         public override void Awake()
         {
             fireAttachmentObject = new GameObject("fireAttachmentObject");
             fireAttachmentObject.Parent = GO;
 
-            fireAttachmentTransform = fireAttachmentObject.GetOrAddComponent<Transform>();
-            fireAudioSource = fireAttachmentObject.GetOrAddComponent<AudioSource>();
+            fireAttachmentTransform = fireAttachmentObject.AddComponent<Transform>();
+            fireAudioSource = fireAttachmentObject.AddComponent<AudioSource>();
+            dryFireAudioSource = fireAttachmentObject.AddComponent<AudioSource>();
 
             fireAudioSource.Is3D = true;
+            dryFireAudioSource.Is3D = true;
 
             transform = GetOrAddComponent<Transform>();
             spriteRenderer = GetOrAddComponent<SpriteRenderer>();
+
+            currentClips = MaxClips;
+            currentAmmos = MaxAmmos;
         }
 
         public override void Start()
@@ -53,6 +72,7 @@ namespace MyMonoGame.Class
             fireAttachmentTransform.LocalPosition = FireAttachmentOffset;
 
             fireAudioSource.Clip = FireSound;
+            dryFireAudioSource.Clip = DryFireSound;
 
             spriteRenderer.Origin = new Vector2(0.5f, 0.5f);
             spriteRenderer.Texture = WeaponTexture;
@@ -65,42 +85,76 @@ namespace MyMonoGame.Class
             spriteRenderer.FlipY = !Flip;
         }
 
-        public virtual void PlayFireSound()
+        public virtual int GetClips()
+        {
+            return currentClips;
+        }
+
+        public virtual void SetClips(int number)
+        {
+            currentClips = int.Clamp(number, 0, MaxClips + ChamberedClip);
+        }
+
+        public virtual void TakeClips(int number)
+        {
+            SetClips(currentClips - number);
+        }
+
+        public virtual int GetAmmos()
+        {
+            return currentAmmos;
+        }
+
+        public virtual void SetAmmos(int number)
+        {
+            currentAmmos = int.Clamp(number, 0, MaxAmmos);
+        }
+
+        public virtual void TakeAmmos(int number)
+        {
+            SetAmmos(currentAmmos - number);
+        }
+
+        public virtual void PrimaryAttackHold() { }
+
+        public virtual void PrimaryAttackRelease() { }
+
+        public virtual void Reload() { }
+
+        protected virtual void FireBullet() { }
+
+        protected virtual RaycastParams GetWeaponRaycastParams() { return new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All); }
+
+        protected virtual bool CanPrimaryAttack() { return false; }
+
+        protected virtual bool CanReload() { return false; }
+
+        protected virtual void PlayFireSound()
         {
             fireAudioSource.PlayNoneBlock();
         }
 
-        public virtual float GetNextFireTime()
+        protected virtual void DryFire()
+        {
+            dryFireAudioSource.PlayNoneBlock();
+        }
+
+        protected virtual float GetNextFireTime()
         {
             return nextFireTime;
         }
 
-        public virtual void SetNextFireTime(float duration)
+        protected virtual void SetNextFireTime(float duration)
         {
             nextFireTime = Engine.TimeManager.CurrentTime + duration;
         }
 
-        public virtual void Shoot()
-        {
-            if (Engine.TimeManager.CurrentTime < GetNextFireTime())
-                return;
-
-            SetNextFireTime(60.0f / RPM);
-            PlayFireSound();
-
-            RaycastParams raycastParams = new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
-            Vector2 origin = GetFirePos();
-            Vector2 direction = GetFireDirection(origin);
-
-            BulletManager.FireBullet(origin, direction, MaxDistance, MOA, raycastParams);
-        }
-
-        private Vector2 GetFirePos()
+        protected virtual Vector2 GetFirePos()
         {
             return fireAttachmentTransform.Position;
         }
 
-        private Vector2 GetFireDirection(Vector2 origin)
+        protected virtual Vector2 GetFireDirection(Vector2 origin)
         {
             Camera main = Camera.Main;
             if (!main)

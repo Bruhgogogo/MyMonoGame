@@ -4,7 +4,6 @@ using Microsoft.Xna.Framework.Graphics;
 
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
-
 using MyMonoGame.Class;
 
 using System;
@@ -266,7 +265,7 @@ namespace MonoEngine
             playerObject.AddComponent<PlayerScript>();
 
             GameObject gunObject = new GameObject("Gun");
-            gunObject.AddComponent<BaseWeaponScript>();
+            gunObject.AddComponent<M1911>();
             gunObject.Parent = playerObject;
 
             GameObject cameraObject = new GameObject("Camera");
