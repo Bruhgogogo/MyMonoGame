@@ -118,6 +118,11 @@ namespace MyMonoGame.Class
             SetClips(currentClips - number);
         }
 
+        public virtual void AddClips(int number)
+        {
+            SetClips(currentClips + number);
+        }
+
         public virtual int GetAmmos()
         {
             return currentAmmos;
@@ -132,6 +137,15 @@ namespace MyMonoGame.Class
         {
             SetAmmos(currentAmmos - number);
         }
+
+        public virtual void AddAmmos(int number)
+        {
+            SetAmmos(currentAmmos + number);
+        }
+
+        public virtual void Deploy() { }
+
+        public virtual void Holster() { }
 
         public virtual void PrimaryAttackHold() 
         {
@@ -166,7 +180,10 @@ namespace MyMonoGame.Class
             int canTake = int.Min(ammoDelta, GetAmmos());
             if (canTake == 0) return;
 
-            TakeClips(-canTake);
+            SetNextReloadTime(ReloadTime);
+            SetNextFireTime(ReloadTime);
+
+            AddClips(canTake);
             TakeAmmos(canTake);
         }
 

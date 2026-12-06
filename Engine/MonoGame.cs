@@ -262,11 +262,13 @@ namespace MonoEngine
         private void LoadScene()
         {
             GameObject playerObject = new GameObject("Player");
-            playerObject.AddComponent<PlayerScript>();
+            PlayerScript player = playerObject.AddComponent<PlayerScript>();
 
             GameObject gunObject = new GameObject("Gun");
-            gunObject.AddComponent<M1014>();
+            M1911 weapon = gunObject.AddComponent<M1911>();
             gunObject.Parent = playerObject;
+
+            player.DeployWeapon(weapon);
 
             GameObject cameraObject = new GameObject("Camera");
             cameraObject.AddComponent<Camera>();

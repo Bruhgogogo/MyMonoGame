@@ -61,7 +61,7 @@ namespace MyMonoGame.Class
         }
 
         private SpriteRenderer spriteRenderer;
-        private M1014 weaponScript;
+        private BaseWeaponScript weaponScript;
         private AudioSource audioSource;
         public Transform transform;
         private ColliderBox colliderBox;
@@ -89,8 +89,6 @@ namespace MyMonoGame.Class
 
         public override void Start()
         {
-            GetComponentInChildren(out weaponScript);
-
             Texture2D playerTexture = Engine.ResourceManager.Load<Texture2D>("Models/Player/ExperimentPlushieConstruction");
             SoundEffect bgm = Engine.ResourceManager.Load<SoundEffect>("SFX/Ice");
 
@@ -108,6 +106,20 @@ namespace MyMonoGame.Class
 
             IsWallSliding = false;
             IsFacingRight = false;
+        }
+
+        public void DeployWeapon(BaseWeaponScript weapon)
+        {
+            weaponScript = weapon;
+            weaponScript.Deploy();
+        }
+
+        public void HolsterWeapon()
+        {
+            if (!weaponScript) return;
+
+            weaponScript.Holster();
+            weaponScript = null;
         }
 
         private bool IsAlive() => health > 0;
