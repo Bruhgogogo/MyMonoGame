@@ -84,9 +84,13 @@ namespace MyMonoGame.Class
             transform = GetOrAddComponent<Transform>();
             spriteRenderer = GetOrAddComponent<SpriteRenderer>();
 
+            LoadWeaponParams();
+
             currentClips = MaxClips;
             currentAmmos = MaxAmmos;
         }
+
+        protected virtual void LoadWeaponParams() { }
 
         public override void Start()
         {
@@ -185,6 +189,23 @@ namespace MyMonoGame.Class
             semiAutoLock = false;
         }
 
+        protected virtual bool CanPrimaryAttack()
+        {
+            if (Engine.TimeManager.CurrentTime < GetNextFireTime())
+                return false;
+
+            if (GetClips() == 0)
+            {
+                DryFire();
+                return false;
+            }
+
+            if (semiAutoLock)
+                return false;
+
+            return true;
+        }
+
         public virtual void Reload()
         {
             if (!CanReload())
@@ -204,38 +225,11 @@ namespace MyMonoGame.Class
             Reloading = false;
 
             int canTake = GetCanTake();
+            if (canTake == 0)
+                return;
 
             AddClips(canTake);
             TakeAmmos(canTake);
-        }
-
-        protected virtual int GetCanTake()
-        {
-            bool isEmptyReload = GetClips() == 0;
-
-            int ammoDelta = MaxClips - GetClips();
-            if (!isEmptyReload) ammoDelta += ChamberedClip;
-
-            return int.Min(ammoDelta, GetAmmos());
-        }
-
-        protected virtual RaycastParams GetWeaponRaycastParams() { return new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All); }
-
-        protected virtual bool CanPrimaryAttack()
-        {
-            if (Engine.TimeManager.CurrentTime < GetNextFireTime())
-                return false;
-
-            if (GetClips() == 0)
-            {
-                DryFire();
-                return false;
-            }
-
-            if (semiAutoLock)
-                return false;
-
-            return true;
         }
 
         protected virtual bool CanReload()
@@ -251,6 +245,18 @@ namespace MyMonoGame.Class
 
             return true;
         }
+
+        protected virtual int GetCanTake()
+        {
+            bool isEmptyReload = GetClips() == 0;
+
+            int ammoDelta = MaxClips - GetClips();
+            if (!isEmptyReload) ammoDelta += ChamberedClip;
+
+            return int.Min(ammoDelta, GetAmmos());
+        }
+
+        protected virtual RaycastParams GetWeaponRaycastParams() { return new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All); }
 
         protected virtual void FireBullet()
         {

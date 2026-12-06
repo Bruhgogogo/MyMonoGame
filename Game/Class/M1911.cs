@@ -8,7 +8,7 @@ namespace MyMonoGame.Class
 {
     public class M1911 : BaseWeaponScript
     {
-        public override void Awake()
+        protected override void LoadWeaponParams()
         {
             WeaponTexture = Engine.ResourceManager.Load<Texture2D>("Models/Weapons/Pistol");
             FireSound = Engine.ResourceManager.Load<SoundEffect>("SFX/Weapons/PistolFire");
@@ -27,8 +27,6 @@ namespace MyMonoGame.Class
             ClipCostPerShoot = 1;
             NumberOfBullets = 1;
             CurrentFireMode = FireMode.Semi;
-
-            base.Awake();
         }
     }
 }
