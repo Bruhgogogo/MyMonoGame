@@ -36,6 +36,9 @@ namespace MyMonoGame.Class
         protected Vector2 WeaponScale = Vector2.Zero;
         protected Vector2 FireAttachmentOffset = Vector2.Zero;
 
+        protected bool Deployed = false;
+        protected bool Reloading = false;
+
         protected float nextFireTime = Engine.TimeManager.CurrentTime;
         protected float nextReloadTime = Engine.TimeManager.CurrentTime;
 
@@ -101,6 +104,14 @@ namespace MyMonoGame.Class
         public override void Update(GameTime gameTime)
         {
             spriteRenderer.FlipY = !Flip;
+
+            if (ShouldFinishReload())
+                FinishReload();
+        }
+
+        protected virtual bool ShouldFinishReload()
+        {
+            return Engine.TimeManager.CurrentTime >= GetNextReloadTime() && Reloading;
         }
 
         public virtual int GetClips()
@@ -143,9 +154,16 @@ namespace MyMonoGame.Class
             SetAmmos(currentAmmos + number);
         }
 
-        public virtual void Deploy() { }
+        public virtual void Deploy() 
+        {
+            Deployed = true;
+        }
 
-        public virtual void Holster() { }
+        public virtual void Holster() 
+        {
+            Deployed = false;
+            Reloading = false;
+        }
 
         public virtual void PrimaryAttackHold() 
         {
@@ -172,19 +190,33 @@ namespace MyMonoGame.Class
             if (!CanReload())
                 return;
 
+            if (GetCanTake() == 0) 
+                return;
+
+            Reloading = true;
+
+            SetNextReloadTime(ReloadTime);
+            SetNextFireTime(ReloadTime);
+        }
+
+        public virtual void FinishReload()
+        {
+            Reloading = false;
+
+            int canTake = GetCanTake();
+
+            AddClips(canTake);
+            TakeAmmos(canTake);
+        }
+
+        protected virtual int GetCanTake()
+        {
             bool isEmptyReload = GetClips() == 0;
 
             int ammoDelta = MaxClips - GetClips();
             if (!isEmptyReload) ammoDelta += ChamberedClip;
 
-            int canTake = int.Min(ammoDelta, GetAmmos());
-            if (canTake == 0) return;
-
-            SetNextReloadTime(ReloadTime);
-            SetNextFireTime(ReloadTime);
-
-            AddClips(canTake);
-            TakeAmmos(canTake);
+            return int.Min(ammoDelta, GetAmmos());
         }
 
         protected virtual RaycastParams GetWeaponRaycastParams() { return new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All); }
