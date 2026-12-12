@@ -14,30 +14,27 @@ using System.Collections.Generic;
 
 namespace MyMonoGame.Class
 {
+    public readonly struct MovementCommand
+    {
+        public readonly float MoveInput;
+        public readonly bool JumpRequested;
+        public readonly bool IsFacingRight;
+
+        public MovementCommand(float moveInput, bool jumpRequested, bool isFacingRight)
+        {
+            MoveInput = moveInput;
+            JumpRequested = jumpRequested;
+            IsFacingRight = isFacingRight;
+        }
+    }
+
     public class PlayerScript : Behaviour
     {
-        public float Speed = 6.0f;
-        public float MoveBackwardPenaltyFactor = 0.7f;
-
-        public float GroundAccel = 6.0f;
-        public float AirAccel = 1.0f;
-
-        public float GroundFric = 10.0f;
-        public float AirFric = 0.5f;
-
-        public float Gravity = 9.8f;
-        public float WallSlideGravity = 3.0f;
-        public float JumpForce = 4.0f;
-
         public float MaxSafeVerticalSpeed = 8.0f;
         public float MaxSafeHorizontalSpeed = 6.0f;
 
         public float VerticalVelocityDamageScale = 2.0f;
         public float HorizontalVelocityDamageScale = 1.0f;
-
-        public bool IsWallSliding { get; private set; }
-        public bool IsFacingRight { get; private set; }
-        public bool IsGrounded => controller.IsGrounded;
 
         private float maxHealth = 100.0f;
         public float MaxHealth
@@ -53,27 +50,17 @@ namespace MyMonoGame.Class
             set { health = MathF.Min(value, maxHealth); }
         }
 
-        private float maxWallSlidingThreshold = MathF.Cos(15.0f * MathFEx.Deg2Rad);
-        public float MaxWallSlidingThreshold
-        {
-            get => MathF.Acos(maxWallSlidingThreshold);
-            set => maxWallSlidingThreshold = MathF.Cos(value);
-        }
-
         private SpriteRenderer spriteRenderer;
         private BaseWeaponScript weaponScript;
         private AudioSource audioSource;
         public Transform transform;
         private ColliderBox colliderBox;
-        private CharacterController controller;
+        private MovementSystem movementSystem;
 
         private Vector2 cameraVelocity = Vector2.Zero;
 
-        private float JumpNormalX = 0.0f;
         private float damageInThisFrame = 0.0f;
         private float deathProgress = 0.0f;
-        private float moveInput = 0.0f;
-        private bool jumpRequested = false;
         private bool wasCollision = false;
 
         public override void Awake()
@@ -81,8 +68,8 @@ namespace MyMonoGame.Class
             transform = GetOrAddComponent<Transform>();
             spriteRenderer = GetOrAddComponent<SpriteRenderer>();
             colliderBox = GetOrAddComponent<ColliderBox>();
-            controller = GetOrAddComponent<CharacterController>();
             audioSource = GetOrAddComponent<AudioSource>();
+            movementSystem = GetOrAddComponent<MovementSystem>();
 
             audioSource.Is3D = true;
         }
@@ -103,13 +90,12 @@ namespace MyMonoGame.Class
             audioSource.Clip = bgm;
             audioSource.Loop = true;
             audioSource.Play();
-
-            IsWallSliding = false;
-            IsFacingRight = false;
         }
 
         public void DeployWeapon(BaseWeaponScript weapon)
         {
+            if (weaponScript == weapon) return;
+
             weaponScript = weapon;
             weaponScript.Deploy();
         }
@@ -124,7 +110,7 @@ namespace MyMonoGame.Class
 
         private bool IsAlive() => health > 0;
 
-        private Vector2 GetMouseWorldPos(MouseState mouseState)
+        private Vector2 GetMouseWorldPos(in MouseState mouseState)
         {
             Camera camera = Camera.Main;
 
@@ -133,33 +119,18 @@ namespace MyMonoGame.Class
             return camera.ScreenToWorld(new Vector2(mouseState.X, mouseState.Y));
         }
 
-        private void ProcessMove(KeyboardState keyboardState)
+        private void ProcessLook(in Vector2 mouseWorldPos)
         {
-            moveInput = 0.0f;
-
-            if (keyboardState.IsKeyDown(Keys.A)) 
-                moveInput -= 1.0f;
-            else if (keyboardState.IsKeyDown(Keys.D)) 
-                moveInput += 1.0f;
-
-            if (keyboardState.IsKeyDown(Keys.Space)) jumpRequested = true;
-        }
-
-        private void ProcessLook(Vector2 mouseWorldPos)
-        {
-            IsFacingRight = mouseWorldPos.X > transform.Position.X;
-            spriteRenderer.FlipX = IsFacingRight;
-
             if (!weaponScript) return;
 
-            weaponScript.Flip = IsFacingRight;
+            //weaponScript.Flip = GetIsFacingRight();
 
             float angle = Vector2Ex.Angle(transform.Position, mouseWorldPos);
             weaponScript.transform.LocalRotation = angle;
             weaponScript.transform.LocalPosition = Vector2.Rotate(weaponScript.WeaponOffset, angle);
         }
 
-        private void ProcessWeapon(KeyboardState keyboardState, MouseState mouseState)
+        private void ProcessWeapon(in KeyboardState keyboardState, in MouseState mouseState)
         {
             if (!weaponScript) return;
 
@@ -172,62 +143,39 @@ namespace MyMonoGame.Class
                 weaponScript.Reload();
         }
 
-        private void ProcessInput(KeyboardState keyboardState, MouseState mouseState)
+        private bool GetIsFacingRight(in MouseState mouseState)
+        {
+            Vector2 worldMousePos = GetMouseWorldPos(mouseState);
+            return worldMousePos.X > transform.Position.X;
+        }
+
+        private float GetMoveInput(in KeyboardState keyboardState)
+        {
+            float moveInput = 0.0f;
+            if (keyboardState.IsKeyDown(Keys.A))
+                moveInput -= 1.0f;
+            else if (keyboardState.IsKeyDown(Keys.D))
+                moveInput += 1.0f;
+
+            return moveInput;
+        }
+
+        private bool GetJumpRequested(in KeyboardState keyboardState)
+        {
+            if (keyboardState.IsKeyDown(Keys.Space)) return true;
+
+            return false;
+        }
+
+        private void ProcessInput(in KeyboardState keyboardState, in MouseState mouseState, float deltaTime)
         {
             if (!IsAlive()) return;
 
+            MovementCommand command = new MovementCommand(GetMoveInput(keyboardState), GetJumpRequested(keyboardState), GetIsFacingRight(mouseState));
+            movementSystem.Update(command, deltaTime);
+
             ProcessLook(GetMouseWorldPos(mouseState));
             ProcessWeapon(keyboardState, mouseState);
-            ProcessMove(keyboardState);
-        }
-
-        private void ProcessInputVelocity(float deltaTime)
-        {
-            bool isMovingBackward = ((IsFacingRight && moveInput < 0) || (!IsFacingRight && moveInput > 0)) && IsGrounded;
-            float speed = Speed * (isMovingBackward ? MoveBackwardPenaltyFactor : 1.0f);
-            float accel = IsGrounded ? GroundAccel : AirAccel;
-            controller.Velocity.X += moveInput * speed * accel * deltaTime;
-        }
-
-        private void ProcessJumpRequest()
-        {
-            if (!jumpRequested) return;
-
-            jumpRequested = false;
-
-            if (!IsGrounded && !IsWallSliding) return;
-
-            Vector2 jumpForce = Vector2.Zero;
-
-            if (IsGrounded) 
-                jumpForce.Y = JumpForce;
-
-            if (IsWallSliding)
-            {
-                jumpForce.X = JumpNormalX * JumpForce * 0.2f;
-                jumpForce.Y = JumpForce * 0.8f;
-            }
-
-            controller.Velocity.X += jumpForce.X;
-            controller.Velocity.Y = jumpForce.Y;
-        }
-
-        private void ApplyFriction(float deltaTime)
-        {
-            float fric = IsGrounded ? GroundFric : AirFric;
-            controller.Velocity.X *= MathF.Exp(-fric * deltaTime);
-        }
-
-        private void ApplyGravity(float deltaTime)
-        {
-            if (IsWallSliding)
-            {
-                controller.Velocity.Y = MathFEx.MoveTowards(controller.Velocity.Y, -WallSlideGravity, 5.0f * deltaTime);
-                return;
-            }
-
-            if (!IsGrounded)
-                controller.Velocity.Y -= Gravity * deltaTime;
         }
 
         private void ApplyPhysicsDamage(List<OverlapResult> collisionResult)
@@ -241,11 +189,11 @@ namespace MyMonoGame.Class
                 {
                     PhysicsBody physicsBody = result.GameObject.GetComponent<PhysicsBody>();
 
-                    if (physicsBody != null)
+                    if (physicsBody)
                         collisionVelocity += physicsBody.Velocity;
                 }
 
-                Vector2 relativeVelocity = Vector2Ex.Abs(controller.Velocity - collisionVelocity);
+                Vector2 relativeVelocity = Vector2Ex.Abs(movementSystem.Velocity - collisionVelocity);
 
                 float overbounceX = relativeVelocity.X - MaxSafeHorizontalSpeed;
                 if (overbounceX > 0)
@@ -259,33 +207,13 @@ namespace MyMonoGame.Class
             wasCollision = collision;
         }
 
-        private void ProcessWallSlide(List<OverlapResult> results)
-        {
-            IsWallSliding = false;
-            JumpNormalX = 0.0f;
-
-            if (IsGrounded) return;
-
-            foreach (var result in results)
-            {
-                float wallNormalDot = Vector2.Dot(result.Normal, Vector2Ex.Foward);
-
-                if (MathF.Abs(wallNormalDot) < maxWallSlidingThreshold) continue;
-
-                JumpNormalX = result.Normal.X;
-                IsWallSliding = true;
-            }
-        }
-
         private void MoveAndSlide(float deltaTime)
         {
             List<OverlapResult> collisionResult = PhysicalEngine.OverlapCollider(colliderBox.CollisionActor);
 
             ApplyPhysicsDamage(collisionResult);
 
-            controller.MoveAndSlide(collisionResult, deltaTime);
-
-            ProcessWallSlide(collisionResult);
+            movementSystem.MoveAndSlide(collisionResult, deltaTime);
         }
 
         private void ApplyDamage()
@@ -305,7 +233,7 @@ namespace MyMonoGame.Class
             float smoothedProgress = MathFEx.EaseSineOut(deathProgress);
             float rotation = 90.0f * smoothedProgress * MathFEx.Deg2Rad;
 
-            transform.Rotation = IsFacingRight ? rotation : -rotation;
+            //transform.Rotation = movementSystem.IsFacingRight ? rotation : -rotation;
         }
 
         private void CameraFollow(float deltaTime)
@@ -320,10 +248,6 @@ namespace MyMonoGame.Class
         {
             float deltaTime = MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 0.1f);
 
-            MouseState mouseState = Mouse.GetState();
-            KeyboardState keyboardState = Keyboard.GetState();
-            ProcessInput(keyboardState, mouseState);
-
             ApplyDamage();
 
             ProcessDeath(deltaTime);
@@ -336,12 +260,11 @@ namespace MyMonoGame.Class
 
             if (IsAlive())
             {
-                ProcessInputVelocity(deltaTime);
-                ProcessJumpRequest();
+                MouseState mouseState = Mouse.GetState();
+                KeyboardState keyboardState = Keyboard.GetState();
+                ProcessInput(keyboardState, mouseState, deltaTime);
             }
 
-            ApplyGravity(deltaTime);
-            ApplyFriction(deltaTime);
             MoveAndSlide(deltaTime);
         }
     }
