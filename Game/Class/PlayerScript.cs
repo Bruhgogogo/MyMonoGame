@@ -89,7 +89,10 @@ namespace MyMonoGame.Class
             weaponController.HolsterWeapon();
         }
 
-        private bool IsAlive() => health > 0;
+        private bool IsAlive()
+        {
+            return health > 0;
+        }
 
         private Vector2 GetMouseWorldPos(in MouseState mouseState)
         {
