@@ -265,7 +265,7 @@ namespace MonoEngine
             PlayerScript player = playerObject.AddComponent<PlayerScript>();
 
             GameObject gunObject = new GameObject("Gun");
-            M1014 weapon = gunObject.AddComponent<M1014>();
+            MP5 weapon = gunObject.AddComponent<MP5>();
             gunObject.Parent = playerObject;
 
             player.DeployWeapon(weapon);

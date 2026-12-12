@@ -17,7 +17,7 @@ namespace MyMonoGame.Class
             WeaponScale = new Vector2(0.9f, 0.65f);
             FireAttachmentOffset = new Vector2(0.45f, 0.0f);
 
-            MOA = 7.0f;
+            MOA = 6.0f;
             RPM = 600.0f;
             MaxDistance = 1500.0f;
             ReloadTime = 1.7f;

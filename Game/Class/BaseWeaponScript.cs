@@ -36,6 +36,8 @@ namespace MyMonoGame.Class
         protected Vector2 WeaponScale = Vector2.Zero;
         protected Vector2 FireAttachmentOffset = Vector2.Zero;
 
+        protected bool Flip2 = false;
+        protected bool FlipX = false;
         protected bool Deployed = false;
         protected bool Reloading = false;
 
@@ -107,7 +109,8 @@ namespace MyMonoGame.Class
 
         public override void Update(GameTime gameTime)
         {
-            spriteRenderer.FlipY = !Flip;
+            spriteRenderer.FlipY = Flip2 ? Flip : !Flip;
+            spriteRenderer.FlipX = FlipX;
 
             if (ShouldFinishReload())
                 FinishReload();

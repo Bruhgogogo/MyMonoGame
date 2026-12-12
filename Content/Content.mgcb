@@ -112,3 +112,10 @@
 /processorParam:Version=3.8.5.1
 /build:SFX/Weapons/ShotgunFire.wav
 
+#begin SFX/Weapons/SubmachineFire.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/processorParam:Version=3.8.5.1
+/build:SFX/Weapons/SubmachineFire.wav
+
