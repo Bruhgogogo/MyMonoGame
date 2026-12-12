@@ -14,20 +14,6 @@ using System.Collections.Generic;
 
 namespace MyMonoGame.Class
 {
-    public readonly struct MovementCommand
-    {
-        public readonly float MoveInput;
-        public readonly bool JumpRequested;
-        public readonly bool IsFacingRight;
-
-        public MovementCommand(float moveInput, bool jumpRequested, bool isFacingRight)
-        {
-            MoveInput = moveInput;
-            JumpRequested = jumpRequested;
-            IsFacingRight = isFacingRight;
-        }
-    }
-
     public class PlayerScript : Behaviour
     {
         public float MaxSafeVerticalSpeed = 8.0f;
@@ -51,11 +37,11 @@ namespace MyMonoGame.Class
         }
 
         private SpriteRenderer spriteRenderer;
-        private BaseWeaponScript weaponScript;
         private AudioSource audioSource;
         public Transform transform;
         private ColliderBox colliderBox;
         private MovementSystem movementSystem;
+        private WeaponController weaponController;
 
         private Vector2 cameraVelocity = Vector2.Zero;
 
@@ -70,6 +56,7 @@ namespace MyMonoGame.Class
             colliderBox = GetOrAddComponent<ColliderBox>();
             audioSource = GetOrAddComponent<AudioSource>();
             movementSystem = GetOrAddComponent<MovementSystem>();
+            weaponController = GetOrAddComponent<WeaponController>();
 
             audioSource.Is3D = true;
         }
@@ -94,18 +81,12 @@ namespace MyMonoGame.Class
 
         public void DeployWeapon(BaseWeaponScript weapon)
         {
-            if (weaponScript == weapon) return;
-
-            weaponScript = weapon;
-            weaponScript.Deploy();
+            weaponController.DeployWeapon(weapon);
         }
 
         public void HolsterWeapon()
         {
-            if (!weaponScript) return;
-
-            weaponScript.Holster();
-            weaponScript = null;
+            weaponController.HolsterWeapon();
         }
 
         private bool IsAlive() => health > 0;
@@ -114,33 +95,10 @@ namespace MyMonoGame.Class
         {
             Camera camera = Camera.Main;
 
-            if (!camera) return Vector2.Zero;
+            if (!camera) 
+                return Vector2.Zero;
 
             return camera.ScreenToWorld(new Vector2(mouseState.X, mouseState.Y));
-        }
-
-        private void ProcessLook(in Vector2 mouseWorldPos)
-        {
-            if (!weaponScript) return;
-
-            //weaponScript.Flip = GetIsFacingRight();
-
-            float angle = Vector2Ex.Angle(transform.Position, mouseWorldPos);
-            weaponScript.transform.LocalRotation = angle;
-            weaponScript.transform.LocalPosition = Vector2.Rotate(weaponScript.WeaponOffset, angle);
-        }
-
-        private void ProcessWeapon(in KeyboardState keyboardState, in MouseState mouseState)
-        {
-            if (!weaponScript) return;
-
-            if (mouseState.LeftButton == ButtonState.Pressed)
-                weaponScript.PrimaryAttackHold();
-            else if (mouseState.LeftButton == ButtonState.Released)
-                weaponScript.PrimaryAttackRelease();
-
-            if (keyboardState.IsKeyDown(Keys.R))
-                weaponScript.Reload();
         }
 
         private bool GetIsFacingRight(in MouseState mouseState)
@@ -162,20 +120,36 @@ namespace MyMonoGame.Class
 
         private bool GetJumpRequested(in KeyboardState keyboardState)
         {
-            if (keyboardState.IsKeyDown(Keys.Space)) return true;
+            if (keyboardState.IsKeyDown(Keys.Space)) 
+                return true;
 
             return false;
         }
 
+        private ButtonState GetPrimaryAttackState(in MouseState mouseState)
+        {
+            return mouseState.LeftButton;
+        }
+
+        private bool GetReloadRequested(in KeyboardState keyboardState)
+        {
+            if (keyboardState.IsKeyDown(Keys.R))
+                return true;
+
+            return false;
+        }
+        
         private void ProcessInput(in KeyboardState keyboardState, in MouseState mouseState, float deltaTime)
         {
             if (!IsAlive()) return;
 
-            MovementCommand command = new MovementCommand(GetMoveInput(keyboardState), GetJumpRequested(keyboardState), GetIsFacingRight(mouseState));
-            movementSystem.Update(command, deltaTime);
+            bool isFacingRight = GetIsFacingRight(mouseState);
 
-            ProcessLook(GetMouseWorldPos(mouseState));
-            ProcessWeapon(keyboardState, mouseState);
+            MovementCommand movementCommand = new MovementCommand(GetMoveInput(keyboardState), GetJumpRequested(keyboardState), isFacingRight);
+            movementSystem.Update(movementCommand, deltaTime);
+
+            WeaponCommand weaponCommand = new WeaponCommand(GetMouseWorldPos(mouseState), GetPrimaryAttackState(mouseState), GetReloadRequested(keyboardState), isFacingRight);
+            weaponController.Update(weaponCommand);
         }
 
         private void ApplyPhysicsDamage(List<OverlapResult> collisionResult)

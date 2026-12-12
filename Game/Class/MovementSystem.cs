@@ -1,13 +1,28 @@
 ﻿using Microsoft.Xna.Framework;
+
 using MonoEngine;
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
-using MonoGame.Extended;
+
 using System;
 using System.Collections.Generic;
 
 namespace MyMonoGame.Class
 {
+    public readonly struct MovementCommand
+    {
+        public readonly float MoveInput;
+        public readonly bool JumpRequested;
+        public readonly bool IsFacingRight;
+
+        public MovementCommand(float moveInput, bool jumpRequested, bool isFacingRight)
+        {
+            MoveInput = moveInput;
+            JumpRequested = jumpRequested;
+            IsFacingRight = isFacingRight;
+        }
+    }
+
     public class MovementSystem : Component
     {
         public float Speed = 6.0f;
@@ -71,6 +86,8 @@ namespace MyMonoGame.Class
             controller.MoveAndSlide(results, deltaTime);
 
             ProcessWallSlide(results);
+            ApplyFraction(deltaTime);
+            ApplyGravity(deltaTime);
         }
 
         private void ApplyGravity(float deltaTime)
@@ -92,7 +109,10 @@ namespace MyMonoGame.Class
             float accel = IsGrounded ? GroundAccel : AirAccel;
 
             controller.Velocity.X += moveInput * speed * accel * deltaTime;
+        }
 
+        private void ApplyFraction(float deltaTime)
+        {
             float fric = IsGrounded ? GroundFric : AirFric;
             controller.Velocity.X *= MathF.Exp(-fric * deltaTime);
         }
@@ -128,8 +148,6 @@ namespace MyMonoGame.Class
 
             if (command.JumpRequested)
                 ProcessJumpRequest();
-
-            ApplyGravity(deltaTime);
         }
     }
 }
