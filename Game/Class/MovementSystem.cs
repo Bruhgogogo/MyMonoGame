@@ -11,13 +11,13 @@ namespace MyMonoGame.Class
 {
     public readonly struct MovementCommand
     {
-        public readonly float MoveInput;
+        public readonly float WishDirection;
         public readonly bool JumpRequested;
         public readonly bool IsFacingRight;
 
-        public MovementCommand(float moveInput, bool jumpRequested, bool isFacingRight)
+        public MovementCommand(float wishDirection, bool jumpRequested, bool isFacingRight)
         {
-            MoveInput = moveInput;
+            WishDirection = wishDirection;
             JumpRequested = jumpRequested;
             IsFacingRight = isFacingRight;
         }
@@ -25,14 +25,14 @@ namespace MyMonoGame.Class
 
     public class MovementSystem : Component
     {
-        public float Speed = 6.0f;
+        public float Speed = 3.0f;
         public float MoveBackwardPenaltyFactor = 0.7f;
 
-        public float GroundAccel = 6.0f;
+        public float GroundAccel = 12.0f;
         public float AirAccel = 1.0f;
 
-        public float GroundFric = 10.0f;
-        public float AirFric = 0.5f;
+        public float GroundFric = 2.0f;
+        public float AirFric = 0.0f;
 
         public float Gravity = 9.8f;
         public float WallSlideGravity = 3.0f;
@@ -86,7 +86,7 @@ namespace MyMonoGame.Class
             controller.MoveAndSlide(results, deltaTime);
 
             ProcessWallSlide(results);
-            ApplyFraction(deltaTime);
+            ApplyFriction(deltaTime);
             ApplyGravity(deltaTime);
         }
 
@@ -102,16 +102,30 @@ namespace MyMonoGame.Class
                 controller.Velocity.Y -= Gravity * deltaTime;
         }
 
-        private void ProcessMove(float moveInput, bool isFacingRight, float deltaTime)
+        private float GetWishSpeed(float wishDirection, bool isFacingRight)
         {
-            bool isMovingBackward = ((isFacingRight && moveInput < 0) || (!isFacingRight && moveInput > 0)) && IsGrounded;
-            float speed = Speed * (isMovingBackward ? MoveBackwardPenaltyFactor : 1.0f);
-            float accel = IsGrounded ? GroundAccel : AirAccel;
+            bool isMovingBackward = ((isFacingRight && wishDirection < 0) || (!isFacingRight && wishDirection > 0)) && IsGrounded;
 
-            controller.Velocity.X += moveInput * speed * accel * deltaTime;
+            return Speed * (isMovingBackward ? MoveBackwardPenaltyFactor : 1.0f);
         }
 
-        private void ApplyFraction(float deltaTime)
+        private float GetAccelerate()
+        {
+            if (!IsGrounded)
+                return AirAccel;
+
+            return GroundAccel;
+        }
+
+        private void ProcessMove(float wishDirection, bool isFacingRight, float deltaTime)
+        {
+            float wishSpeed = GetWishSpeed(wishDirection, isFacingRight);
+            float accel = GetAccelerate();
+
+            controller.Velocity.X = MathFEx.MoveTowards(controller.Velocity.X, wishDirection * wishSpeed, accel * deltaTime);
+        }
+
+        private void ApplyFriction(float deltaTime)
         {
             float fric = IsGrounded ? GroundFric : AirFric;
             controller.Velocity.X *= MathF.Exp(-fric * deltaTime);
@@ -133,7 +147,7 @@ namespace MyMonoGame.Class
 
             if (IsWallSliding)
             {
-                jumpForce.X = JumpNormalX * JumpForce * 0.2f;
+                jumpForce.X = JumpNormalX * JumpForce * 0.4f;
                 jumpForce.Y = JumpForce * 0.8f;
             }
 
@@ -143,7 +157,7 @@ namespace MyMonoGame.Class
 
         public void Update(in MovementCommand command, float deltaTime)
         {
-            ProcessMove(command.MoveInput, command.IsFacingRight, deltaTime);
+            ProcessMove(command.WishDirection, command.IsFacingRight, deltaTime);
             ProcessLook(command.IsFacingRight);
 
             if (command.JumpRequested)

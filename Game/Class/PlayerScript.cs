@@ -91,7 +91,7 @@ namespace MyMonoGame.Class
 
         private bool IsAlive()
         {
-            return health > 0;
+            return health > 0.0f;
         }
 
         private Vector2 GetMouseWorldPos(in MouseState mouseState)
@@ -110,15 +110,15 @@ namespace MyMonoGame.Class
             return worldMousePos.X > transform.Position.X;
         }
 
-        private float GetMoveInput(in KeyboardState keyboardState)
+        private float GetWishDirection(in KeyboardState keyboardState)
         {
-            float moveInput = 0.0f;
+            float wishDirection = 0.0f;
             if (keyboardState.IsKeyDown(Keys.A))
-                moveInput -= 1.0f;
-            else if (keyboardState.IsKeyDown(Keys.D))
-                moveInput += 1.0f;
+                wishDirection -= 1.0f;
+            if (keyboardState.IsKeyDown(Keys.D))
+                wishDirection += 1.0f;
 
-            return moveInput;
+            return wishDirection;
         }
 
         private bool GetJumpRequested(in KeyboardState keyboardState)
@@ -148,7 +148,7 @@ namespace MyMonoGame.Class
 
             bool isFacingRight = GetIsFacingRight(mouseState);
 
-            MovementCommand movementCommand = new MovementCommand(GetMoveInput(keyboardState), GetJumpRequested(keyboardState), isFacingRight);
+            MovementCommand movementCommand = new MovementCommand(GetWishDirection(keyboardState), GetJumpRequested(keyboardState), isFacingRight);
             movementSystem.Update(movementCommand, deltaTime);
 
             WeaponCommand weaponCommand = new WeaponCommand(GetMouseWorldPos(mouseState), GetPrimaryAttackState(mouseState), GetReloadRequested(keyboardState), isFacingRight);
@@ -161,24 +161,24 @@ namespace MyMonoGame.Class
 
             if (collision && !wasCollision && IsAlive())
             {
-                Vector2 collisionVelocity = Vector2.Zero;
                 foreach (OverlapResult result in collisionResult)
                 {
+                    Vector2 otherVelocity = Vector2.Zero;
+
                     PhysicsBody physicsBody = result.GameObject.GetComponent<PhysicsBody>();
-
                     if (physicsBody)
-                        collisionVelocity += physicsBody.Velocity;
+                        otherVelocity = physicsBody.Velocity;
+
+                    Vector2 relativeVelocity = Vector2Ex.Abs(movementSystem.Velocity - otherVelocity);
+
+                    float overbounceX = relativeVelocity.X - MaxSafeHorizontalSpeed;
+                    if (overbounceX > 0)
+                        damageInThisFrame += HorizontalVelocityDamageScale * (overbounceX * overbounceX);
+
+                    float overbounceY = relativeVelocity.Y - MaxSafeVerticalSpeed;
+                    if (overbounceY > 0)
+                        damageInThisFrame += VerticalVelocityDamageScale * (overbounceY * overbounceY);
                 }
-
-                Vector2 relativeVelocity = Vector2Ex.Abs(movementSystem.Velocity - collisionVelocity);
-
-                float overbounceX = relativeVelocity.X - MaxSafeHorizontalSpeed;
-                if (overbounceX > 0)
-                    damageInThisFrame += HorizontalVelocityDamageScale * (overbounceX * overbounceX);
-
-                float overbounceY = relativeVelocity.Y - MaxSafeVerticalSpeed;
-                if (overbounceY > 0)
-                    damageInThisFrame += VerticalVelocityDamageScale * (overbounceY * overbounceY);
             }
 
             wasCollision = collision;
@@ -221,7 +221,7 @@ namespace MyMonoGame.Class
         {
             float deltaTime = MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 0.1f);
 
-            if (!IsAlive())
+            if (IsAlive())
                 ApplyDamage();
             else
                 ProcessDeath(deltaTime);
