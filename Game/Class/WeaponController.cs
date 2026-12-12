@@ -12,6 +12,7 @@ namespace MyMonoGame.Class
         public readonly ButtonState PrimaryAttackState;
         public readonly bool ReloadRequested;
         public readonly bool IsFacingRight;
+
         public WeaponCommand(Vector2 mouseWorldPos, ButtonState primaryAttackState, bool reloadRequested, bool isFacingRight)
         {
             MouseWorldPos = mouseWorldPos;

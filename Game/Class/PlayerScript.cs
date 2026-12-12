@@ -192,16 +192,12 @@ namespace MyMonoGame.Class
 
         private void ApplyDamage()
         {
-            if (!IsAlive()) return;
-
             Health -= damageInThisFrame;
             damageInThisFrame = 0.0f;
         }
 
         private void ProcessDeath(float deltaTime)
         {
-            if (IsAlive()) return;
-
             deathProgress = MathF.Min(deathProgress + 2.0f * deltaTime, 1.0f);
 
             float smoothedProgress = MathFEx.EaseSineOut(deathProgress);
@@ -222,9 +218,11 @@ namespace MyMonoGame.Class
         {
             float deltaTime = MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 0.1f);
 
-            ApplyDamage();
+            if (!IsAlive())
+                ApplyDamage();
+            else
+                ProcessDeath(deltaTime);
 
-            ProcessDeath(deltaTime);
             CameraFollow(deltaTime);
         }
 
@@ -236,6 +234,7 @@ namespace MyMonoGame.Class
             {
                 MouseState mouseState = Mouse.GetState();
                 KeyboardState keyboardState = Keyboard.GetState();
+
                 ProcessInput(keyboardState, mouseState, deltaTime);
             }
 
