@@ -29,9 +29,9 @@ namespace MyMonoGame.Class
         public float MoveBackwardPenaltyFactor = 0.7f;
 
         public float GroundAccel = 12.0f;
-        public float AirAccel = 1.0f;
+        public float AirAccel = 4.0f;
 
-        public float GroundFric = 2.0f;
+        public float GroundFric = 3.0f;
         public float AirFric = 0.0f;
 
         public float Gravity = 9.8f;
@@ -120,9 +120,18 @@ namespace MyMonoGame.Class
         private void ProcessMove(float wishDirection, bool isFacingRight, float deltaTime)
         {
             float wishSpeed = GetWishSpeed(wishDirection, isFacingRight);
-            float accel = GetAccelerate();
+            float currentSpeed = controller.Velocity.X * wishDirection;
 
-            controller.Velocity.X = MathFEx.MoveTowards(controller.Velocity.X, wishDirection * wishSpeed, accel * deltaTime);
+            float addSpeed = wishSpeed - currentSpeed;
+            if (addSpeed < 0.0f) 
+                return;
+
+            float accel = GetAccelerate();
+            float accelSpeed = wishSpeed * accel * deltaTime;
+            if (accelSpeed > addSpeed) 
+                accelSpeed = addSpeed;
+
+            controller.Velocity.X += accelSpeed * wishDirection;
         }
 
         private void ApplyFriction(float deltaTime)
