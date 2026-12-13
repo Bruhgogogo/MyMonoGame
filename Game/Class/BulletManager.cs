@@ -10,17 +10,54 @@ using System.Diagnostics;
 
 namespace MyMonoGame.Class
 {
-    public class BulletManager
+    public static class BulletManager
     {
-        const float MOA2Rad = 0.00029088821f;
-        const float Rad2MOA = 3437.7468f;
+        public const float MOA2Rad = 0.00029088821f;
+        public const float Rad2MOA = 3437.7468f;
+
+        private const int NO_OPERATION = 0;
+        private const int ON_HIT_STOP_REFLECTION = -1;
+
+        public static int MAX_REFLECTIONS = 3;
+        public static float REFLECTION_DISTANCE_DECAY = 0.7f;
+
+        public static float REFLECT_COS_THRESHOLD = MathF.Cos(60.0f * MathFEx.Deg2Rad);
+        public static float REFLECT_CHANCE_SHARPNESS = 0.75f;
+
+        private static float ComputeRandomFactor()
+        {
+            return Random.Shared.NextSingle() * 2.0f - 1.0f;
+        }
+
+        private static float ComputeHalfAngle(float MOA)
+        {
+            return MOA * MOA2Rad * 0.5f;
+        }
+
+        private static float ComputeReflectChance(Vector2 incomingDir, Vector2 normal)
+        {
+            float cos = MathHelper.Clamp(-Vector2.Dot(incomingDir, normal), 0f, 1f);
+
+            if (cos >= REFLECT_COS_THRESHOLD)
+                return 0f;
+
+            float t = (REFLECT_COS_THRESHOLD - cos) / REFLECT_COS_THRESHOLD;
+            return MathHelper.Clamp(MathF.Pow(t, REFLECT_CHANCE_SHARPNESS), 0f, 1f);
+        }
+
+        private static int OnHit(in RaycastResult raycastResult)
+        {
+            Debug.WriteLine(raycastResult.ContactPoint);
+
+            return NO_OPERATION;
+        }
 
         public static void FireBullet(Vector2 origin, Vector2 direction, float maxDistance, float MOA, int numOfBullets)
         {
             for (int i = 0; i < numOfBullets; i++)
             {
-                float randomFactor = Random.Shared.NextSingle() * 2.0f - 1.0f;
-                float halfAngle = MOA * MOA2Rad * 0.5f;
+                float randomFactor = ComputeRandomFactor();
+                float halfAngle = ComputeHalfAngle(MOA);
 
                 float nextDistance = maxDistance;
                 Vector2 nextOrigin = origin;
@@ -29,19 +66,25 @@ namespace MyMonoGame.Class
                 HashSet<MonoCollisionActor> filter = new HashSet<MonoCollisionActor>();
                 RaycastParams raycastParams = new RaycastParams(filter, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
 
-                for (int j = 0; j < 3; j++)
+                for (int j = 0; j < MAX_REFLECTIONS; j++)
                 {
                     RaycastResult raycastResult = PhysicalEngine.Raycast(nextOrigin, nextDirection * nextDistance, raycastParams);
                     if (!raycastResult.Hit) return;
 
-                    nextOrigin = raycastResult.ContactPoint;
-                    nextDirection = Vector2Ex.Reflect(nextDirection, raycastResult.Normal);
-                    nextDistance = nextDistance * 0.7f;
+                    int hitResult = OnHit(raycastResult);
+                    if (hitResult != ON_HIT_STOP_REFLECTION)
+                    {
+                        float chance = ComputeReflectChance(nextDirection, raycastResult.Normal);
+                        if (Random.Shared.NextSingle() >= chance)
+                            return;
 
-                    filter.Clear();
-                    filter.Add(raycastResult.MonoCollisionActor);
+                        nextOrigin = raycastResult.ContactPoint;
+                        nextDirection = Vector2Ex.Reflect(nextDirection, raycastResult.Normal);
+                        nextDistance = nextDistance * REFLECTION_DISTANCE_DECAY;
 
-                    Debug.WriteLine(raycastResult.ContactPoint);
+                        filter.Clear();
+                        filter.Add(raycastResult.MonoCollisionActor);
+                    }
                 }
             }
         }

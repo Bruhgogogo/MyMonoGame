@@ -48,7 +48,7 @@ namespace MyMonoGame.Class
             weaponScript = null;
         }
 
-        private void ProcessWeaponLook(in Vector2 mouseWorldPos, bool isFacingRight)
+        private void ProcessWeaponLook(Vector2 mouseWorldPos, bool isFacingRight)
         {
             weaponScript.Flip = isFacingRight;
 
@@ -68,7 +68,7 @@ namespace MyMonoGame.Class
                 weaponScript.Reload();
         }
 
-        public void Update(in WeaponCommand command)
+        public void Update(WeaponCommand command)
         {
             if (!weaponScript) return;
 

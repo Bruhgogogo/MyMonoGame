@@ -21,7 +21,7 @@ namespace MonoEngine
     public enum PhysicsBroadphaseFilter
     {
         Static,
-        Moveable,
+        Movable,
         All,
     }
 
@@ -129,6 +129,8 @@ namespace MonoEngine
         private readonly SizeF STATIC_LAYER_GRID_SIZE = new SizeF(256.0f, 256.0f);
         private readonly SizeF MOVEABLE_LAYER_GRID_SIZE = new SizeF(256.0f, 256.0f);
 
+        private static readonly HashSet<MonoCollisionActor> EMPTY_ACTOR_HASH_SET = new HashSet<MonoCollisionActor>();
+
         static private Layer staticLayer;
         static private Layer moveableLayer;
 
@@ -148,51 +150,72 @@ namespace MonoEngine
             CollisionWorld.EnableCollisionBetweenLayers(MOVEABLE_LAYER_NAME, MOVEABLE_LAYER_NAME);
         }
 
+        ref struct OverlapState
+        {
+            public MonoCollisionActor Target;
+            public List<OverlapResult> Results;
+            public OverlapParams Params;
+        }
+
         static public List<OverlapResult> OverlapCollider(MonoCollisionActor targetMonoCollisionActor, OverlapParams overlapParams)
         {
-            List<OverlapResult> collisionQueryResults = new List<OverlapResult>();
+            List<OverlapResult> results = new List<OverlapResult>();
 
-            void Query(Layer layer)
+            if (targetMonoCollisionActor == null)
+                return results;
+
+            OverlapState state = new OverlapState
             {
-                foreach (ICollisionActor colliderActor in layer.Space.Query(targetMonoCollisionActor.shape.BoundingBox))
+                Target = targetMonoCollisionActor,
+                Params = overlapParams,
+                Results = results,
+            };
+
+            void QueryLayer(Layer layer, ref OverlapState overlapState)
+            {
+                IEnumerable<ICollisionActor> query = layer.Space.Query(overlapState.Target.shape.BoundingBox);
+
+                foreach (ICollisionActor colliderActor in query)
                 {
                     MonoCollisionActor monoCollisionActor = (MonoCollisionActor)colliderActor;
 
-                    bool isSelf = monoCollisionActor == targetMonoCollisionActor;
-                    if (isSelf) continue;
+                    if (monoCollisionActor == overlapState.Target)
+                        continue;
 
-                    bool shouldSkip = overlapParams.FilterType switch
+                    bool shouldSkip = overlapState.Params.FilterType switch
                     {
-                        PhysicsFilter.Include => !overlapParams.FilterColliders.Contains(monoCollisionActor),
-                        PhysicsFilter.Exclude => overlapParams.FilterColliders.Contains(monoCollisionActor),
+                        PhysicsFilter.Include => !overlapState.Params.FilterColliders.Contains(monoCollisionActor),
+                        PhysicsFilter.Exclude => overlapState.Params.FilterColliders.Contains(monoCollisionActor),
                         _ => false
                     };
-                    if (shouldSkip) continue;
+
+                    if (shouldSkip)
+                        continue;
 
                     CollisionShape2D shape2D = monoCollisionActor.shape;
-                    if (!targetMonoCollisionActor.shape.TryGetCollision(shape2D, out CollisionResult2D result)) continue;
+                    if (!overlapState.Target.shape.TryGetCollision(shape2D, out CollisionResult2D result))
+                        continue;
 
-                    OverlapResult collisionQueryResult = new OverlapResult(monoCollisionActor.GO, monoCollisionActor, result.Normal, result.MinimumTranslationVector, result.PenetrationDepth);
-                    collisionQueryResults.Add(collisionQueryResult);
+                    overlapState.Results.Add(new OverlapResult(monoCollisionActor.GO, monoCollisionActor, result.Normal, result.MinimumTranslationVector, result.PenetrationDepth));
                 }
             }
 
             if (overlapParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.Static || overlapParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.All)
             {
-                Query(staticLayer);
+                QueryLayer(staticLayer, ref state);
             }
 
-            if (overlapParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.Moveable || overlapParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.All)
+            if (overlapParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.Movable || overlapParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.All)
             {
-                Query(moveableLayer);
+                QueryLayer(moveableLayer, ref state);
             }
 
-            return collisionQueryResults;
+            return results;
         }
 
         static public List<OverlapResult> OverlapCollider(MonoCollisionActor targetMonoCollisionActor)
         {
-            OverlapParams overlapParams = new OverlapParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
+            OverlapParams overlapParams = new OverlapParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
             return OverlapCollider(targetMonoCollisionActor, overlapParams);
         }
 
@@ -214,7 +237,7 @@ namespace MonoEngine
 
         static public List<OverlapResult> OverlapBox(Vector2 center, Vector2 size, float rotation)
         {
-            OverlapParams overlapParams = new OverlapParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
+            OverlapParams overlapParams = new OverlapParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
             return OverlapBox(center, size, rotation);
         }
 
@@ -229,25 +252,40 @@ namespace MonoEngine
 
         static public List<OverlapResult> OverlapSphere(Vector2 center, float radius)
         {
-            OverlapParams overlapParams = new OverlapParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
+            OverlapParams overlapParams = new OverlapParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
             return OverlapSphere(center, radius, overlapParams);
+        }
+
+        ref struct RaycastState
+        {
+            public GameObject BestGameObject;
+            public MonoCollisionActor BestMonoCollision;
+            public float BestEnterTime;
+            public float BestExitTime;
         }
 
         static public RaycastResult Raycast(Vector2 origin, Vector2 direction, RaycastParams raycastParams)
         {
-            if (direction == Vector2.Zero) return new RaycastResult();
+            if (direction == Vector2.Zero)
+                return new RaycastResult();
 
             LineSegment2D lineSegment = new LineSegment2D(origin, origin + direction);
 
-            GameObject bestGameObject = null;
-            MonoCollisionActor bestMonoCollision = null;
-
-            float bestEnterTime = float.MaxValue;
-            float bestExitTime = float.MaxValue;
-
-            void Query(Layer layer)
+            RaycastState state = new RaycastState
             {
-                foreach (ICollisionActor colliderActor in layer.Space.Query(lineSegment.GetBounds()))
+                BestGameObject = null,
+                BestMonoCollision = null,
+                BestEnterTime = float.MaxValue,
+                BestExitTime = float.MaxValue,
+            };
+
+            void QueryLayer(Layer layer, ref RaycastState raycastState)
+            {
+                if (layer == null) return;
+
+                IEnumerable<ICollisionActor> query = layer.Space.Query(lineSegment.GetBounds());
+
+                foreach (ICollisionActor colliderActor in query)
                 {
                     MonoCollisionActor monoCollisionActor = (MonoCollisionActor)colliderActor;
 
@@ -257,55 +295,59 @@ namespace MonoEngine
                         PhysicsFilter.Exclude => raycastParams.FilterColliders.Contains(monoCollisionActor),
                         _ => false
                     };
+
                     if (shouldSkip) continue;
 
                     CollisionShape2D shape2D = monoCollisionActor.shape;
-                    if (!shape2D.Intersects(lineSegment, out float? enterTime, out float? exitTime)) continue;
+                    if (!shape2D.Intersects(lineSegment, out float? enterTime, out float? exitTime))
+                        continue;
 
                     float currentEnterTime = (float)enterTime;
 
-                    if (currentEnterTime < bestEnterTime)
+                    if (currentEnterTime < raycastState.BestEnterTime)
                     {
-                        bestEnterTime = currentEnterTime;
-                        bestExitTime = (float)exitTime;
-                        bestGameObject = monoCollisionActor.GO;
-                        bestMonoCollision = monoCollisionActor;
+                        raycastState.BestEnterTime = currentEnterTime;
+                        raycastState.BestExitTime = (float)exitTime;
+                        raycastState.BestGameObject = monoCollisionActor.GO;
+                        raycastState.BestMonoCollision = monoCollisionActor;
                     }
                 }
             }
 
             if (raycastParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.Static || raycastParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.All)
             {
-                Query(staticLayer);
+                QueryLayer(staticLayer, ref state);
             }
 
-            if (raycastParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.Moveable || raycastParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.All)
+            if (raycastParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.Movable || raycastParams.BroadPhaseFilterType == PhysicsBroadphaseFilter.All)
             {
-                Query(moveableLayer);
+                QueryLayer(moveableLayer, ref state);
             }
 
-            if (!bestGameObject)
+            if (!state.BestGameObject)
                 return new RaycastResult();
 
-            Vector2 enterPoint = lineSegment.GetPoint(bestEnterTime);
-            Vector2 exitPoint = lineSegment.GetPoint(bestExitTime);
+            Vector2 enterPoint = lineSegment.GetPoint(state.BestEnterTime);
+            Vector2 exitPoint = lineSegment.GetPoint(state.BestExitTime);
             Vector2 center = (enterPoint + exitPoint) * 0.5f;
 
             Vector2 rayDirection = lineSegment.Direction;
             Vector2 lateralAxis = new Vector2(-rayDirection.Y, rayDirection.X);
 
-            CollisionShape2D bestColliderShape = bestMonoCollision.Shape;
+            CollisionShape2D bestColliderShape = state.BestMonoCollision.Shape;
             Vector2 boundsSize = bestColliderShape.BoundingBox.Max - bestColliderShape.BoundingBox.Min;
+
             float characteristicLength = MathF.Max(boundsSize.X, boundsSize.Y);
             float probeHalfLength = MathFEx.Clamp(characteristicLength * 1e-4f, 1e-5f, 1e-2f);
             float probeHalfWidth = probeHalfLength;
 
-            var probeObb = new OrientedBoundingBox2D(center, rayDirection, lateralAxis, new Vector2(probeHalfLength, probeHalfWidth));
-            var probeShape = new CollisionShape2D(probeObb);
+            OrientedBoundingBox2D probeObb = new OrientedBoundingBox2D(center, rayDirection, lateralAxis, new Vector2(probeHalfLength, probeHalfWidth));
+            CollisionShape2D probeShape = new CollisionShape2D(probeObb);
 
-            if (!probeShape.TryGetCollision(bestColliderShape, out CollisionResult2D collisionResult)) return new RaycastResult();
+            if (!probeShape.TryGetCollision(bestColliderShape, out CollisionResult2D collisionResult))
+                return new RaycastResult();
 
-            return new RaycastResult(bestGameObject, bestMonoCollision, enterPoint, collisionResult.Normal, rayDirection, (lineSegment.Start - enterPoint).Length(), bestEnterTime, bestExitTime, true);
+            return new RaycastResult(state.BestGameObject, state.BestMonoCollision, enterPoint, collisionResult.Normal, rayDirection, (lineSegment.Start - enterPoint).Length(), state.BestEnterTime, state.BestExitTime, true);
         }
 
         static public RaycastResult Raycast(Vector2 origin, Vector2 direction, MonoCollisionActor collider, PhysicsFilter raycastFilter = PhysicsFilter.Exclude, PhysicsBroadphaseFilter raycastBroadphaseFilter = PhysicsBroadphaseFilter.All)
@@ -317,7 +359,7 @@ namespace MonoEngine
 
         static public RaycastResult Raycast(Vector2 origin, Vector2 direction)
         {
-            RaycastParams raycastParams = new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
+            RaycastParams raycastParams = new RaycastParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
             return Raycast(origin, direction, raycastParams);
         }
 

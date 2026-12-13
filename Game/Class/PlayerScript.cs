@@ -93,7 +93,7 @@ namespace MyMonoGame.Class
             return health > 0.0f;
         }
 
-        private Vector2 GetMouseWorldPos(in MouseState mouseState)
+        private Vector2 GetMouseWorldPos(MouseState mouseState)
         {
             Camera camera = Camera.Main;
 
@@ -103,13 +103,13 @@ namespace MyMonoGame.Class
             return camera.ScreenToWorld(new Vector2(mouseState.X, mouseState.Y));
         }
 
-        private bool GetIsFacingRight(in MouseState mouseState)
+        private bool GetIsFacingRight(MouseState mouseState)
         {
             Vector2 worldMousePos = GetMouseWorldPos(mouseState);
             return worldMousePos.X > transform.Position.X;
         }
 
-        private float GetWishDirection(in KeyboardState keyboardState)
+        private float GetWishDirection(KeyboardState keyboardState)
         {
             float wishDirection = 0.0f;
             if (keyboardState.IsKeyDown(Keys.A))
@@ -120,7 +120,7 @@ namespace MyMonoGame.Class
             return wishDirection;
         }
 
-        private bool GetJumpRequested(in KeyboardState keyboardState)
+        private bool GetJumpRequested(KeyboardState keyboardState)
         {
             if (keyboardState.IsKeyDown(Keys.Space)) 
                 return true;
@@ -128,12 +128,12 @@ namespace MyMonoGame.Class
             return false;
         }
 
-        private ButtonState GetPrimaryAttackState(in MouseState mouseState)
+        private ButtonState GetPrimaryAttackState(MouseState mouseState)
         {
             return mouseState.LeftButton;
         }
 
-        private bool GetReloadRequested(in KeyboardState keyboardState)
+        private bool GetReloadRequested(KeyboardState keyboardState)
         {
             if (keyboardState.IsKeyDown(Keys.R))
                 return true;
@@ -141,7 +141,7 @@ namespace MyMonoGame.Class
             return false;
         }
         
-        private void ProcessInput(in KeyboardState keyboardState, in MouseState mouseState, float deltaTime)
+        private void ProcessInput(KeyboardState keyboardState, MouseState mouseState, float deltaTime)
         {
             if (!IsAlive()) 
                 return;

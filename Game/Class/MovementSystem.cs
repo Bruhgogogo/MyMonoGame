@@ -31,7 +31,7 @@ namespace MyMonoGame.Class
         public float GroundAccel = 12.0f;
         public float AirAccel = 4.0f;
 
-        public float GroundFric = 3.0f;
+        public float GroundFric = 8.0f;
         public float AirFric = 0.0f;
 
         public float Gravity = 9.8f;
@@ -164,7 +164,7 @@ namespace MyMonoGame.Class
             controller.Velocity.Y = jumpForce.Y;
         }
 
-        public void Update(in MovementCommand command, float deltaTime)
+        public void Update(MovementCommand command, float deltaTime)
         {
             ProcessMove(command.WishDirection, command.IsFacingRight, deltaTime);
             ProcessLook(command.IsFacingRight);
