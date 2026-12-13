@@ -259,15 +259,12 @@ namespace MyMonoGame.Class
             return int.Min(ammoDelta, GetAmmos());
         }
 
-        protected virtual RaycastParams GetWeaponRaycastParams() { return new RaycastParams(new HashSet<MonoCollisionActor>(), PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All); }
-
         protected virtual void FireBullet()
         {
-            RaycastParams raycastParams = GetWeaponRaycastParams();
             Vector2 origin = GetFirePos();
             Vector2 direction = GetFireDirection(origin);
 
-            BulletManager.FireBullet(origin, direction, MaxDistance, MOA, NumberOfBullets, raycastParams);
+            BulletManager.FireBullet(origin, direction, MaxDistance, MOA, NumberOfBullets);
         }
 
         protected virtual void PlayFireSound()
