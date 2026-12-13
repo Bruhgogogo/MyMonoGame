@@ -35,7 +35,7 @@ namespace MyMonoGame.Class
         public float AirFric = 0.0f;
 
         public float Gravity = 9.8f;
-        public float WallSlideGravity = 3.0f;
+        public float WallSlideGravity = 2.0f;
         public float JumpForce = 4.0f;
 
         public Vector2 Velocity => controller.Velocity;

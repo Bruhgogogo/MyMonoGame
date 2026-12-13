@@ -46,7 +46,6 @@ namespace MyMonoGame.Class
         private Vector2 cameraVelocity = Vector2.Zero;
 
         private float damageInThisFrame = 0.0f;
-        private float deathProgress = 0.0f;
         private bool wasCollision = false;
 
         public override void Awake()
@@ -144,7 +143,8 @@ namespace MyMonoGame.Class
         
         private void ProcessInput(in KeyboardState keyboardState, in MouseState mouseState, float deltaTime)
         {
-            if (!IsAlive()) return;
+            if (!IsAlive()) 
+                return;
 
             bool isFacingRight = GetIsFacingRight(mouseState);
 
@@ -195,24 +195,23 @@ namespace MyMonoGame.Class
 
         private void ApplyDamage()
         {
+            if (damageInThisFrame == 0.0f) 
+                return;
+
             Health -= damageInThisFrame;
             damageInThisFrame = 0.0f;
         }
 
         private void ProcessDeath(float deltaTime)
         {
-            deathProgress = MathF.Min(deathProgress + 2.0f * deltaTime, 1.0f);
 
-            float smoothedProgress = MathFEx.EaseSineOut(deathProgress);
-            float rotation = 90.0f * smoothedProgress * MathFEx.Deg2Rad;
-
-            //transform.Rotation = movementSystem.IsFacingRight ? rotation : -rotation;
         }
 
         private void CameraFollow(float deltaTime)
         {
             Camera camera = Camera.Main;
-            if (!camera) return;
+            if (!camera) 
+                return;
 
             camera.transform.Position = Vector2Ex.SmoothDamp(camera.transform.Position, transform.Position, ref cameraVelocity, 0.1f, deltaTime);
         }
@@ -221,9 +220,9 @@ namespace MyMonoGame.Class
         {
             float deltaTime = MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 0.1f);
 
-            if (IsAlive())
-                ApplyDamage();
-            else
+            ApplyDamage();
+
+            if (!IsAlive())
                 ProcessDeath(deltaTime);
 
             CameraFollow(deltaTime);
