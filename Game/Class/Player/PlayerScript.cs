@@ -164,6 +164,8 @@ namespace MyMonoGame.Class
 
             WeaponCommand weaponCommand = new WeaponCommand(GetMouseWorldPos(mouseState), GetPrimaryAttackState(mouseState), GetReloadRequested(keyboardState), isFacingRight);
             weaponController.Update(weaponCommand);
+
+            spriteRenderer.FlipX = isFacingRight;
         }
 
         private void ApplyPhysicsDamage(List<OverlapResult> collisionResult)

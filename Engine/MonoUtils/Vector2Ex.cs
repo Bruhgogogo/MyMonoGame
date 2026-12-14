@@ -194,7 +194,6 @@ namespace MonoEngine.MonoUtils
 
         public static Vector2 SmoothStep(Vector2 a, Vector2 b, float t)
         {
-            t = MathHelper.Clamp(t, 0f, 1f);
             t = t * t * (3f - 2f * t);
             return new Vector2(
                 a.X + (b.X - a.X) * t,

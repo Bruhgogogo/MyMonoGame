@@ -6,7 +6,6 @@ using MonoEngine.MonoUtils;
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 
 namespace MyMonoGame.Class
 {
@@ -66,7 +65,6 @@ namespace MyMonoGame.Class
         }
 
         private CharacterController controller;
-        private SpriteRenderer spriteRenderer;
         public Transform transform;
 
         private Vector2 JumpNormal = Vector2.Zero;
@@ -77,7 +75,6 @@ namespace MyMonoGame.Class
         public override void Awake()
         {
             transform = GetOrAddComponent<Transform>();
-            spriteRenderer = GetOrAddComponent<SpriteRenderer>();
             controller = GetOrAddComponent<CharacterController>();
         }
 
@@ -178,7 +175,7 @@ namespace MyMonoGame.Class
 
             if (MovementState == MovementStates.MOVEMENT_WALL_SLIDING)
             {
-                controller.Velocity.Y = MathFEx.MoveTowards(controller.Velocity.Y, -WallSlideGravity, 5.0f * deltaTime);
+                controller.Velocity.Y = MathFEx.MoveTowards(controller.Velocity.Y, -WallSlideGravity, 8.0f * deltaTime);
                 return;
             }
 
@@ -276,11 +273,6 @@ namespace MyMonoGame.Class
             controller.Velocity.X *= MathF.Exp(-fric * deltaTime);
         }
 
-        private void ProcessLook(bool isFacingRight)
-        {
-            spriteRenderer.FlipX = isFacingRight;
-        }
-
         private void ProcessJumpRequest()
         {
             if (MovementState == MovementStates.MOVEMENT_LADDER && CurrentLadder)
@@ -316,7 +308,6 @@ namespace MyMonoGame.Class
             Vector2 wishDirectionVector = PreProcessWishDirection(new Vector2(command.WishDirection, 0.0f));
 
             ProcessMove(wishDirectionVector, command.IsFacingRight, deltaTime);
-            ProcessLook(command.IsFacingRight);
 
             if (command.JumpRequested)
             {

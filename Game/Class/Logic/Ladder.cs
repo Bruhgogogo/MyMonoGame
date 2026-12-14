@@ -1,6 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
-using MonoEngine.Class;
 
+using MonoEngine.Class;
 
 namespace MyMonoGame.Class
 {
