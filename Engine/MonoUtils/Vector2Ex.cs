@@ -350,31 +350,5 @@ namespace MonoEngine.MonoUtils
                 return Lerp(a, b, t);
             }
         }
-
-        public static Vector2 CubicHermite(Vector2 p0, Vector2 p1, Vector2 v0, Vector2 v1, float t)
-        {
-            float t2 = t * t;
-            float t3 = t2 * t;
-
-            float h00 = 2f * t3 - 3f * t2 + 1f;
-            float h10 = t3 - 2f * t2 + t;
-            float h01 = -2f * t3 + 3f * t2;
-            float h11 = t3 - t2;
-
-            return h00 * p0 + h10 * v0 + h01 * p1 + h11 * v1;
-        }
-
-        public static float PathDuration(Vector2 p0, Vector2 p1, Vector2 v0, Vector2 v1)
-        {
-            float distance = Vector2.Distance(p0, p1);
-            float speedSum = v0.Length() + v1.Length();
-
-            if (speedSum <= 0f)
-            {
-                return 0f;
-            }
-
-            return 2f * distance / speedSum;
-        }
     }
 }

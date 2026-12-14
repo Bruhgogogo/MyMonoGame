@@ -270,12 +270,6 @@ namespace MonoEngine.MonoUtils
             }
             return current + MathF.Sign(delta) * maxDelta;
         }
-
-        public static float SpeedTiltAngle(float speed, float referenceSpeed, float scale)
-        {
-            float angle = (referenceSpeed - speed) / scale;
-            return angle;
-        }
     }
 
     public static class MathEx
@@ -545,12 +539,6 @@ namespace MonoEngine.MonoUtils
                 return current + delta;
             }
             return current + Math.Sign(delta) * maxDelta;
-        }
-
-        public static double SpeedTiltAngle(double speed, double referenceSpeed, double scale)
-        {
-            double angle = (referenceSpeed - speed) / scale;
-            return angle;
         }
     }
 }
