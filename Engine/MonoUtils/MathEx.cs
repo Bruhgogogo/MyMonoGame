@@ -206,33 +206,75 @@ namespace MonoEngine.MonoUtils
             return 0.5f * MathF.Pow(2f, -20f * t + 10f) * MathF.Sin((20f * t - 11.125f) * (2f * MathF.PI) / 0.45f) + 1f;
         }
 
+        public static float EaseSquareIn(float t)
+        {
+            {
+                return t * t;
+            }
+        }
+
+        public static float EaseSquareOut(float t)
+        {
+            {
+                return t * (2f - t);
+            }
+        }
+
+        public static float EaseSquareInOut(float t)
+        {
+            {
+                if (t < 0.5f)
+                {
+                    return 2f * t * t;
+                }
+                return -1f + (4f - 2f * t) * t;
+            }
+        }
+
+        public static float SmoothStep(float t)
+        {
+            return t * t * (3f - 2f * t);
+        }
+
         public static float Damp(float current, float target, ref float velocity, float smoothTime, float deltaTime)
         {
             return SmoothDamp(current, target, ref velocity, smoothTime, deltaTime);
         }
 
-        public static float AngleLerp(float from, float to, float t)
+        public static float DeltaAngle(float from, float to)
         {
-            float delta = Repeat(to - from, 360f);
+            float delta = (to - from) % 360f;
             if (delta > 180f)
             {
                 delta -= 360f;
             }
+            else if (delta < -180f)
+            {
+                delta += 360f;
+            }
+            return delta;
+        }
+
+        public static float AngleLerp(float from, float to, float t)
+        {
+            float delta = DeltaAngle(from, to);
             return from + delta * t;
         }
 
         public static float MoveTowardsAngle(float current, float target, float maxDelta)
         {
-            float delta = Repeat(target - current, 360f);
-            if (delta > 180f)
-            {
-                delta -= 360f;
-            }
+            float delta = DeltaAngle(current, target);
             if (MathF.Abs(delta) <= maxDelta)
             {
-                return target;
+                return current + delta;
             }
             return current + MathF.Sign(delta) * maxDelta;
+        }
+
+        public static float SpeedTiltAngle(float speed, float referenceSpeed, float scale)
+        {
+            float angle = (referenceSpeed - speed) / scale;
+            return angle;
         }
     }
 
@@ -445,28 +487,70 @@ namespace MonoEngine.MonoUtils
             return 0.5 * Math.Pow(2.0, -20.0 * t + 10.0) * Math.Sin((20.0 * t - 11.125) * (2.0 * Math.PI) / 0.45) + 1.0;
         }
 
-        public static double AngleLerp(double from, double to, double t)
+        public static double EaseSquareIn(double t)
         {
-            double delta = Repeat(to - from, 360.0);
+            {
+                return t * t;
+            }
+        }
+
+        public static double EaseSquareOut(double t)
+        {
+            {
+                return t * (2.0 - t);
+            }
+        }
+
+        public static double EaseSquareInOut(double t)
+        {
+            {
+                if (t < 0.5)
+                {
+                    return 2.0 * t * t;
+                }
+                return -1.0 + (4.0 - 2.0 * t) * t;
+            }
+        }
+
+        public static double SmoothStep(double t)
+        {
+            return t * t * (3.0 - 2.0 * t);
+        }
+
+        public static double DeltaAngle(double from, double to)
+        {
+            double delta = (to - from) % 360.0;
             if (delta > 180.0)
             {
                 delta -= 360.0;
             }
+            else if (delta < -180.0)
+            {
+                delta += 360.0;
+            }
+            return delta;
+        }
+
+        public static double AngleLerp(double from, double to, double t)
+        {
+            double delta = DeltaAngle(from, to);
             return from + delta * t;
         }
 
         public static double MoveTowardsAngle(double current, double target, double maxDelta)
         {
-            double delta = Repeat(target - current, 360.0);
-            if (delta > 180.0)
-            {
-                delta -= 360.0;
-            }
+            double delta = DeltaAngle(current, target);
             if (Math.Abs(delta) <= maxDelta)
             {
-                return target;
+                return current + delta;
             }
             return current + Math.Sign(delta) * maxDelta;
+        }
+
+        public static double SpeedTiltAngle(double speed, double referenceSpeed, double scale)
+        {
+            double angle = (referenceSpeed - speed) / scale;
+            return angle;
         }
     }
 }

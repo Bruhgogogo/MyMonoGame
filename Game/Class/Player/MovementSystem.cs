@@ -101,7 +101,7 @@ namespace MyMonoGame.Class
             foreach (var result in results)
             {
                 Ladder ladder = result.GameObject.GetComponent<Ladder>();
-                if (!ladder)
+                if (!ladder || !ladder.CanClimbLadder())
                 {
                     continue;
                 }

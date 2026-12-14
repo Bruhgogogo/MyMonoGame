@@ -22,7 +22,7 @@ namespace MyMonoGame.Class
         public static float REFLECTION_DISTANCE_DECAY = 0.7f;
 
         public static float REFLECT_COS_THRESHOLD = MathF.Cos(60.0f * MathFEx.Deg2Rad);
-        public static float REFLECT_CHANCE_SHARPNESS = 0.75f;
+        public static float REFLECT_CHANCE_SHARPNESS = 0.8f;
 
         private static float ComputeRandomFactor()
         {
