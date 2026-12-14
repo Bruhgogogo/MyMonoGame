@@ -34,7 +34,10 @@ namespace MonoEngine.MonoUtils
 
         public void Release(T item)
         {
-            if (item == null) return;
+            if (item == null)
+            {
+                return;
+            }
 
             if (pool.Count < maxCapacity)
             {

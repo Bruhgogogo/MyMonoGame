@@ -39,13 +39,15 @@ namespace MyMonoGame.Class
             float cos = MathHelper.Clamp(-Vector2.Dot(incomingDir, normal), 0f, 1f);
 
             if (cos >= REFLECT_COS_THRESHOLD)
+            {
                 return 0f;
+            }
 
             float t = (REFLECT_COS_THRESHOLD - cos) / REFLECT_COS_THRESHOLD;
             return MathHelper.Clamp(MathF.Pow(t, REFLECT_CHANCE_SHARPNESS), 0f, 1f);
         }
 
-        private static int OnHit(in RaycastResult raycastResult)
+        private static int OnHit(RaycastResult raycastResult)
         {
             Debug.WriteLine(raycastResult.ContactPoint);
 
@@ -69,14 +71,19 @@ namespace MyMonoGame.Class
                 for (int j = 0; j < MAX_REFLECTIONS; j++)
                 {
                     RaycastResult raycastResult = PhysicalEngine.Raycast(nextOrigin, nextDirection * nextDistance, raycastParams);
-                    if (!raycastResult.Hit) return;
+                    if (!raycastResult.Hit)
+                    {
+                        return;
+                    }
 
                     int hitResult = OnHit(raycastResult);
                     if (hitResult != ON_HIT_STOP_REFLECTION)
                     {
                         float chance = ComputeReflectChance(nextDirection, raycastResult.Normal);
                         if (Random.Shared.NextSingle() >= chance)
+                        {
                             return;
+                        }
 
                         nextOrigin = raycastResult.ContactPoint;
                         nextDirection = Vector2Ex.Reflect(nextDirection, raycastResult.Normal);

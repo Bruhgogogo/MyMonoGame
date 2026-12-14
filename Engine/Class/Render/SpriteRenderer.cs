@@ -6,18 +6,11 @@ namespace MonoEngine.Class
     public sealed class SpriteRenderer : Renderer
     {
         public Texture2D Texture;
-        public Vector2 Origin = Vector2.Zero;
+        public Vector2 Origin = new Vector2(0.5f, 0.5f);
         public Color TextureColor = Color.White;
         public int SortingLayer = 0;
         public bool FlipX = false, FlipY = false, Visible = true;
         
-        public Transform transform;
-
-        public override void Awake()
-        {
-            transform = GetOrAddComponent<Transform>();
-        }
-
         public override bool IsVisible()
         {
             return Visible && Texture != null && spriteBatch != null && TextureColor.A != 0;

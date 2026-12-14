@@ -66,7 +66,6 @@ namespace MyMonoGame.Class
             SoundEffect bgm = Engine.ResourceManager.Load<SoundEffect>("SFX/Ice");
 
             spriteRenderer.Texture = playerTexture;
-            spriteRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             transform.Position = new Vector2(45.0f, 0.0f);
             transform.Scale = new Vector2(0.78f, 0.97f);
@@ -97,8 +96,10 @@ namespace MyMonoGame.Class
         {
             Camera camera = Camera.Main;
 
-            if (!camera) 
+            if (!camera)
+            {
                 return Vector2.Zero;
+            }
 
             return camera.ScreenToWorld(new Vector2(mouseState.X, mouseState.Y));
         }
@@ -113,17 +114,23 @@ namespace MyMonoGame.Class
         {
             float wishDirection = 0.0f;
             if (keyboardState.IsKeyDown(Keys.A))
+            {
                 wishDirection -= 1.0f;
+            }
             if (keyboardState.IsKeyDown(Keys.D))
+            {
                 wishDirection += 1.0f;
+            }
 
             return wishDirection;
         }
 
         private bool GetJumpRequested(KeyboardState keyboardState)
         {
-            if (keyboardState.IsKeyDown(Keys.Space)) 
+            if (keyboardState.IsKeyDown(Keys.Space))
+            {
                 return true;
+            }
 
             return false;
         }
@@ -136,15 +143,19 @@ namespace MyMonoGame.Class
         private bool GetReloadRequested(KeyboardState keyboardState)
         {
             if (keyboardState.IsKeyDown(Keys.R))
+            {
                 return true;
+            }
 
             return false;
         }
         
         private void ProcessInput(KeyboardState keyboardState, MouseState mouseState, float deltaTime)
         {
-            if (!IsAlive()) 
+            if (!IsAlive())
+            {
                 return;
+            }
 
             bool isFacingRight = GetIsFacingRight(mouseState);
 
@@ -173,11 +184,15 @@ namespace MyMonoGame.Class
 
                     float overbounceX = relativeVelocity.X - MaxSafeHorizontalSpeed;
                     if (overbounceX > 0)
+                    {
                         damageInThisFrame += HorizontalVelocityDamageScale * (overbounceX * overbounceX);
+                    }
 
                     float overbounceY = relativeVelocity.Y - MaxSafeVerticalSpeed;
                     if (overbounceY > 0)
+                    {
                         damageInThisFrame += VerticalVelocityDamageScale * (overbounceY * overbounceY);
+                    }
                 }
             }
 
@@ -195,8 +210,10 @@ namespace MyMonoGame.Class
 
         private void ApplyDamage()
         {
-            if (damageInThisFrame == 0.0f) 
+            if (damageInThisFrame == 0.0f)
+            {
                 return;
+            }
 
             Health -= damageInThisFrame;
             damageInThisFrame = 0.0f;
@@ -210,8 +227,10 @@ namespace MyMonoGame.Class
         private void CameraFollow(float deltaTime)
         {
             Camera camera = Camera.Main;
-            if (!camera) 
+            if (!camera)
+            {
                 return;
+            }
 
             camera.transform.Position = Vector2Ex.SmoothDamp(camera.transform.Position, transform.Position, ref cameraVelocity, 0.1f, deltaTime);
         }
@@ -223,7 +242,9 @@ namespace MyMonoGame.Class
             ApplyDamage();
 
             if (!IsAlive())
+            {
                 ProcessDeath(deltaTime);
+            }
 
             CameraFollow(deltaTime);
         }

@@ -29,7 +29,9 @@ namespace MonoEngine.MonoUtils
             float distance = direction.Length();
 
             if (distance <= maxDistanceDelta || distance == 0f)
+            {
                 return target;
+            }
 
             return current + direction / distance * maxDistanceDelta;
         }
@@ -82,9 +84,13 @@ namespace MonoEngine.MonoUtils
         {
             Vector2 result = Vector2.Zero;
             if (b.X != a.X)
+            {
                 result.X = MathHelper.Clamp((value.X - a.X) / (b.X - a.X), 0f, 1f);
+            }
             if (b.Y != a.Y)
+            {
                 result.Y = MathHelper.Clamp((value.Y - a.Y) / (b.Y - a.Y), 0f, 1f);
+            }
             return result;
         }
 
@@ -131,7 +137,9 @@ namespace MonoEngine.MonoUtils
         {
             Vector2 dir = to - from;
             if (dir != Vector2.Zero)
+            {
                 dir.Normalize();
+            }
             return dir;
         }
 
@@ -160,7 +168,10 @@ namespace MonoEngine.MonoUtils
         {
             float dot = Vector2.Dot(vector, onto);
             float ontoLenSq = onto.LengthSquared();
-            if (ontoLenSq == 0f) return Vector2.Zero;
+            if (ontoLenSq == 0f)
+            {
+                return Vector2.Zero;
+            }
             return onto * (dot / ontoLenSq);
         }
 

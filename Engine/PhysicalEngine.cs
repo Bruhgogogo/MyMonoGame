@@ -162,7 +162,9 @@ namespace MonoEngine
             List<OverlapResult> results = new List<OverlapResult>();
 
             if (targetMonoCollisionActor == null)
+            {
                 return results;
+            }
 
             OverlapState state = new OverlapState
             {
@@ -180,7 +182,9 @@ namespace MonoEngine
                     MonoCollisionActor monoCollisionActor = (MonoCollisionActor)colliderActor;
 
                     if (monoCollisionActor == overlapState.Target)
+                    {
                         continue;
+                    }
 
                     bool shouldSkip = overlapState.Params.FilterType switch
                     {
@@ -190,11 +194,15 @@ namespace MonoEngine
                     };
 
                     if (shouldSkip)
+                    {
                         continue;
+                    }
 
                     CollisionShape2D shape2D = monoCollisionActor.shape;
                     if (!overlapState.Target.shape.TryGetCollision(shape2D, out CollisionResult2D result))
+                    {
                         continue;
+                    }
 
                     overlapState.Results.Add(new OverlapResult(monoCollisionActor.GO, monoCollisionActor, result.Normal, result.MinimumTranslationVector, result.PenetrationDepth));
                 }
@@ -267,7 +275,9 @@ namespace MonoEngine
         static public RaycastResult Raycast(Vector2 origin, Vector2 direction, RaycastParams raycastParams)
         {
             if (direction == Vector2.Zero)
+            {
                 return new RaycastResult();
+            }
 
             LineSegment2D lineSegment = new LineSegment2D(origin, origin + direction);
 
@@ -281,8 +291,6 @@ namespace MonoEngine
 
             void QueryLayer(Layer layer, ref RaycastState raycastState)
             {
-                if (layer == null) return;
-
                 IEnumerable<ICollisionActor> query = layer.Space.Query(lineSegment.GetBounds());
 
                 foreach (ICollisionActor colliderActor in query)
@@ -296,11 +304,16 @@ namespace MonoEngine
                         _ => false
                     };
 
-                    if (shouldSkip) continue;
+                    if (shouldSkip)
+                    {
+                        continue;
+                    }
 
                     CollisionShape2D shape2D = monoCollisionActor.shape;
                     if (!shape2D.Intersects(lineSegment, out float? enterTime, out float? exitTime))
+                    {
                         continue;
+                    }
 
                     float currentEnterTime = (float)enterTime;
 
@@ -325,7 +338,9 @@ namespace MonoEngine
             }
 
             if (!state.BestGameObject)
+            {
                 return new RaycastResult();
+            }
 
             Vector2 enterPoint = lineSegment.GetPoint(state.BestEnterTime);
             Vector2 exitPoint = lineSegment.GetPoint(state.BestExitTime);
@@ -345,7 +360,9 @@ namespace MonoEngine
             CollisionShape2D probeShape = new CollisionShape2D(probeObb);
 
             if (!probeShape.TryGetCollision(bestColliderShape, out CollisionResult2D collisionResult))
+            {
                 return new RaycastResult();
+            }
 
             return new RaycastResult(state.BestGameObject, state.BestMonoCollision, enterPoint, collisionResult.Normal, rayDirection, (lineSegment.Start - enterPoint).Length(), state.BestEnterTime, state.BestExitTime, true);
         }
@@ -381,10 +398,14 @@ namespace MonoEngine
                     PhysicsBody secondPhysicsBody3D = second.GO.GetComponent<PhysicsBody>();
 
                     foreach (Behaviour firstBehaviour in firstBehaviours)
+                    {
                         firstBehaviour?.OnCollision(pair.FirstResult, second.GO, firstPhysicsBody3D);
+                    }
 
                     foreach (Behaviour secondBehaviour in secondBehaviours)
+                    {
                         secondBehaviour?.OnCollision(pair.SecondResult, first.GO, secondPhysicsBody3D);
+                    }
                 }
             }
 

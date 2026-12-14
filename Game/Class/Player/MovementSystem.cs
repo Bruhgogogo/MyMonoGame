@@ -44,7 +44,7 @@ namespace MyMonoGame.Class
 
         public float GroundFric = 8.0f;
         public float AirFric = 0.0f;
-        public float LadderFric = 16.0f;
+        public float LadderFric = 24.0f;
 
         public float Gravity = 9.8f;
         public float WallSlideGravity = 2.0f;
@@ -83,8 +83,8 @@ namespace MyMonoGame.Class
 
         private void EnterLadder(Ladder ladder, Vector2 normal)
         {
-            JumpLadderNormal = normal;
             CurrentLadder = ladder;
+            JumpLadderNormal = normal;
             MovementState = MovementStates.MOVEMENT_LADDER;
         }
 
@@ -101,7 +101,10 @@ namespace MyMonoGame.Class
             foreach (var result in results)
             {
                 Ladder ladder = result.GameObject.GetComponent<Ladder>();
-                if (!ladder) continue;
+                if (!ladder)
+                {
+                    continue;
+                }
 
                 isOnLadder = true;
                 EnterLadder(ladder, result.Normal);
@@ -119,7 +122,9 @@ namespace MyMonoGame.Class
             }
 
             if (wasOnLadder && IsGrounded)
+            {
                 ExitLadder();
+            }
 
             wasOnLadder = true;
         }
@@ -129,7 +134,9 @@ namespace MyMonoGame.Class
             JumpNormal = Vector2.Zero;
 
             if (MovementState == MovementStates.MOVEMENT_LADDER)
+            {
                 return;
+            }
 
             bool isOnWall = false;
             if (!IsGrounded)
@@ -137,7 +144,10 @@ namespace MyMonoGame.Class
                 foreach (var result in results)
                 {
                     float wallNormalDot = Vector2.Dot(result.Normal, Vector2Ex.Foward);
-                    if (MathF.Abs(wallNormalDot) < maxWallSlidingThreshold) continue;
+                    if (MathF.Abs(wallNormalDot) < maxWallSlidingThreshold)
+                    {
+                        continue;
+                    }
 
                     JumpNormal = result.Normal;
                     isOnWall = true;
@@ -162,7 +172,9 @@ namespace MyMonoGame.Class
         private void ApplyGravity(float deltaTime)
         {
             if (MovementState == MovementStates.MOVEMENT_LADDER)
+            {
                 return;
+            }
 
             if (MovementState == MovementStates.MOVEMENT_WALL_SLIDING)
             {
@@ -171,16 +183,33 @@ namespace MyMonoGame.Class
             }
 
             if (!IsGrounded)
+            {
                 controller.Velocity.Y -= Gravity * deltaTime;
+            }
         }
 
         private float GetWishSpeed(Vector2 wishDirection, bool isFacingRight)
         {
             if (MovementState == MovementStates.MOVEMENT_LADDER)
+            {
                 return LadderSpeed;
+            }
 
-            float wishDirectionDotFoward = Vector2.Dot(wishDirection, Vector2Ex.Foward);
-            bool isMovingBackward = ((isFacingRight && wishDirectionDotFoward < 0) || (!isFacingRight && wishDirectionDotFoward > 0)) && IsGrounded;
+            bool isMovingBackward = false;
+            if (IsGrounded)
+            {
+                float wishDirectionDotFoward = Vector2.Dot(wishDirection, Vector2Ex.Foward);
+
+                if (isFacingRight && wishDirectionDotFoward < 0)
+                {
+                    isMovingBackward = true;
+                }
+
+                if (!isFacingRight && wishDirectionDotFoward > 0)
+                {
+                    isMovingBackward = true;
+                }
+            }
 
             return Speed * (isMovingBackward ? MoveBackwardPenaltyFactor : 1.0f);
         }
@@ -188,10 +217,14 @@ namespace MyMonoGame.Class
         private float GetAccelerate()
         {
             if (MovementState == MovementStates.MOVEMENT_LADDER)
+            {
                 return LadderAccel;
+            }
 
             if (!IsGrounded)
+            {
                 return AirAccel;
+            }
 
             return GroundAccel;
         }
@@ -216,13 +249,17 @@ namespace MyMonoGame.Class
             float currentSpeed = Vector2.Dot(controller.Velocity, wishDirection);
 
             float addSpeed = wishSpeed - currentSpeed;
-            if (addSpeed < 0.0f) 
+            if (addSpeed < 0.0f)
+            {
                 return;
+            }
 
             float accel = GetAccelerate();
             float accelSpeed = wishSpeed * accel * deltaTime;
-            if (accelSpeed > addSpeed) 
+            if (accelSpeed > addSpeed)
+            {
                 accelSpeed = addSpeed;
+            }
 
             controller.Velocity += wishDirection * accelSpeed;
         }
@@ -259,7 +296,10 @@ namespace MyMonoGame.Class
             Vector2 jumpForce = Vector2.Zero;
 
             if (IsGrounded)
+            {
                 jumpForce.Y = JumpForce;
+            }
+                
 
             if (MovementState == MovementStates.MOVEMENT_WALL_SLIDING)
             {
@@ -279,7 +319,9 @@ namespace MyMonoGame.Class
             ProcessLook(command.IsFacingRight);
 
             if (command.JumpRequested)
+            {
                 ProcessJumpRequest();
+            }
         }
     }
 }

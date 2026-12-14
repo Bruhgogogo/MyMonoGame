@@ -12,9 +12,18 @@ namespace MonoEngine.Class
             get => enabled;
             set
             {
-                if (enabled == value) return;
-                if (value) OnEnable();
-                else OnDisable();
+                if (enabled == value)
+                {
+                    return;
+                }
+                if (value)
+                {
+                    OnEnable();
+                }
+                else
+                {
+                    OnDisable();
+                }
                 enabled = value;
             }
         }

@@ -7,18 +7,11 @@ namespace MonoEngine.Class
     public sealed class TextRenderer : Renderer
     {
         public SpriteFont Font;
-        public Vector2 Origin = Vector2.Zero;
+        public Vector2 Origin = new Vector2(0.5f, 0.5f);
         public Color TextColor = Color.White;
         public string Text = "";
         public int SortingLayer = 0;
         public bool FlipX = false, FlipY = false, Visible = true;
-
-        public Transform transform;
-
-        public override void Awake()
-        {
-            transform = GetOrAddComponent<Transform>();
-        }
 
         public override bool IsVisible()
         {

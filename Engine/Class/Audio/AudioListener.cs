@@ -2,15 +2,15 @@
 
 namespace MonoEngine.Class
 {
+    public enum AudioVelocityUpdateMode
+    {
+        FixedUpdate,
+        Update,
+        Manuel
+    }
+
     public sealed class AudioListener : Behaviour
     {
-        public enum AudioVelocityUpdateMode
-        {
-            FixedUpdate,
-            Update,
-            Manuel
-        }
-
         public Transform transform;
 
         public static AudioListener Main;
@@ -27,25 +27,33 @@ namespace MonoEngine.Class
             lastPosition = transform.Position;
 
             if (!Main)
+            {
                 Main = this;
+            }
         }
 
         protected override void OnDestroy()
         {
             if (Main == this)
+            {
                 Main = null;
+            }
         }
 
         public override void Update(GameTime gameTime)
         {
             if (Mode == AudioVelocityUpdateMode.Update)
+            {
                 UpdateVelocity(gameTime);
+            }
         }
 
         public override void FixedUpdate(GameTime gameTime)
         {
             if (Mode == AudioVelocityUpdateMode.FixedUpdate)
+            {
                 UpdateVelocity(gameTime);
+            }
         }
 
         private void UpdateVelocity(GameTime gameTime)

@@ -13,13 +13,17 @@ namespace MonoEngine.Class
             transform = GetOrAddComponent<Transform>();
 
             if (!Main)
+            {
                 Main = this;
+            }
         }
 
         protected override void OnDestroy()
         {
             if (Main == this)
+            {
                 Main = null;
+            }
         }
 
         public Matrix GetViewMatrix()

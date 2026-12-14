@@ -37,13 +37,6 @@ namespace MonoEngine.Class
 {
     public sealed class AudioSource : Behaviour
     {
-        public enum AudioVelocityUpdateMode
-        {
-            FixedUpdate,
-            Update,
-            Manuel
-        }
-
         public MonoAudio.SoundEffect Clip;
 
         public Vector2 Velocity = Vector2.Zero;
@@ -79,7 +72,10 @@ namespace MonoEngine.Class
             }
             set
             {
-                if (Started) return;
+                if (Started)
+                {
+                    return;
+                }
                 is3D = value;
             }
         }
@@ -95,7 +91,10 @@ namespace MonoEngine.Class
 
         public void Play()
         {
-            if (Clip == null) return;
+            if (Clip == null)
+            {
+                return;
+            }
 
             Stop();
 
@@ -111,7 +110,10 @@ namespace MonoEngine.Class
 
         public void PlayNoneBlock()
         {
-            if (Clip == null) return;
+            if (Clip == null)
+            {
+                return;
+            }
 
             MonoAudio.SoundEffectInstance tempInstance = Clip.CreateInstance();
             tempInstance.Volume = Volume;
@@ -128,7 +130,7 @@ namespace MonoEngine.Class
             for (int i = instances.Count - 1; i >= 0; i--)
             {
                 MonoAudio.SoundEffectInstance inst = instances[i];
-                if (inst != null && !inst.IsDisposed)
+                if (AudioInstanceExist())
                 {
                     inst.Stop();
                     inst.Dispose();
@@ -144,7 +146,7 @@ namespace MonoEngine.Class
             for (int i = instances.Count - 1; i >= 0; i--)
             {
                 MonoAudio.SoundEffectInstance inst = instances[i];
-                if (inst != null && !inst.IsDisposed && inst.State == MonoAudio.SoundState.Playing)
+                if (AudioInstanceExist() && inst.State == MonoAudio.SoundState.Playing)
                 {
                     inst.Pause();
                 }
@@ -157,7 +159,7 @@ namespace MonoEngine.Class
             for (int i = instances.Count - 1; i >= 0; i--)
             {
                 MonoAudio.SoundEffectInstance inst = instances[i];
-                if (inst != null && !inst.IsDisposed && inst.State == MonoAudio.SoundState.Paused)
+                if (AudioInstanceExist() && inst.State == MonoAudio.SoundState.Paused)
                 {
                     inst.Resume();
                 }
@@ -168,7 +170,9 @@ namespace MonoEngine.Class
         public override void Update(GameTime gameTime)
         {
             if (!Is3DValid())
+            {
                 return;
+            }
 
             if (Mode == AudioVelocityUpdateMode.Update)
             {
@@ -234,7 +238,9 @@ namespace MonoEngine.Class
         {
             AudioListener mainListener = AudioListener.Main;
             if (!mainListener || !mainListener.transform)
+            {
                 return;
+            }
 
             Vector2 relativePos = transform.Position - mainListener.transform.Position;
             float distance = relativePos.Length();

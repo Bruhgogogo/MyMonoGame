@@ -6,18 +6,15 @@ namespace MonoEngine.Class
     public sealed class RectangleRenderer : Renderer
     {
         public Texture2D Texture;
-        public Vector2 Origin = Vector2.Zero;
+        public Vector2 Origin = new Vector2(0.5f, 0.5f);
         public Color TextureColor = Color.White;
         public int SortingLayer = 0;
         public bool Visible = true;
 
-        public Transform transform;
-
         public override void Awake()
         {
             Texture = MonoEngine.WhitePixel;
-
-            transform = GetOrAddComponent<Transform>();
+            base.Awake();
         }
 
         public override bool IsVisible()

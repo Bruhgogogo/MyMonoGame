@@ -34,7 +34,10 @@ namespace MyMonoGame.Class
 
         public void DeployWeapon(BaseWeaponScript weapon)
         {
-            if (weaponScript == weapon) return;
+            if (weaponScript == weapon)
+            {
+                return;
+            }
 
             weaponScript = weapon;
             weaponScript.Deploy();
@@ -42,7 +45,10 @@ namespace MyMonoGame.Class
 
         public void HolsterWeapon()
         {
-            if (!weaponScript) return;
+            if (!weaponScript)
+            {
+                return;
+            }
 
             weaponScript.Holster();
             weaponScript = null;
@@ -60,17 +66,26 @@ namespace MyMonoGame.Class
         private void ProcessWeapon(ButtonState mouseButtonState, bool reloadRequested)
         {
             if (mouseButtonState == ButtonState.Pressed)
+            {
                 weaponScript.PrimaryAttackHold();
+            }
             else if (mouseButtonState == ButtonState.Released)
+            {
                 weaponScript.PrimaryAttackRelease();
+            }
 
             if (reloadRequested)
+            {
                 weaponScript.Reload();
+            }
         }
 
         public void Update(WeaponCommand command)
         {
-            if (!weaponScript) return;
+            if (!weaponScript)
+            {
+                return;
+            }
 
             ProcessWeaponLook(command.MouseWorldPos, command.IsFacingRight);
             ProcessWeapon(command.PrimaryAttackState, command.ReloadRequested);

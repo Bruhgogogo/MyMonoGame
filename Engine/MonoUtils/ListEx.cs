@@ -9,7 +9,9 @@ namespace MonoEngine.MonoUtils
         {
             int lastIndex = list.Count - 1;
             if (index < 0 || index > lastIndex)
+            {
                 throw new ArgumentOutOfRangeException(nameof(index));
+            }
 
             if (index == lastIndex)
             {

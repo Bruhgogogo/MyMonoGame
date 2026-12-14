@@ -101,7 +101,6 @@ namespace MyMonoGame.Class
             fireAudioSource.Clip = FireSound;
             dryFireAudioSource.Clip = DryFireSound;
 
-            spriteRenderer.Origin = new Vector2(0.5f, 0.5f);
             spriteRenderer.Texture = WeaponTexture;
 
             transform.Scale = WeaponScale;
@@ -113,7 +112,9 @@ namespace MyMonoGame.Class
             spriteRenderer.FlipX = FlipX;
 
             if (ShouldFinishReload())
+            {
                 FinishReload();
+            }
         }
 
         protected virtual bool ShouldFinishReload()
@@ -175,10 +176,14 @@ namespace MyMonoGame.Class
         public virtual void PrimaryAttackHold() 
         {
             if (!CanPrimaryAttack())
+            {
                 return;
+            }
 
             if (CurrentFireMode == FireMode.Semi)
+            {
                 semiAutoLock = true;
+            }
 
             SetNextFireTime(60.0f / RPM);
             SetNextReloadTime(60.0f / RPM);
@@ -195,7 +200,9 @@ namespace MyMonoGame.Class
         protected virtual bool CanPrimaryAttack()
         {
             if (Engine.TimeManager.CurrentTime < GetNextFireTime())
+            {
                 return false;
+            }
 
             if (GetClips() == 0)
             {
@@ -204,7 +211,9 @@ namespace MyMonoGame.Class
             }
 
             if (semiAutoLock)
+            {
                 return false;
+            }
 
             return true;
         }
@@ -212,10 +221,14 @@ namespace MyMonoGame.Class
         public virtual void Reload()
         {
             if (!CanReload())
+            {
                 return;
+            }
 
-            if (GetCanTake() == 0) 
+            if (GetCanTake() == 0)
+            {
                 return;
+            }
 
             Reloading = true;
 
@@ -229,7 +242,9 @@ namespace MyMonoGame.Class
 
             int canTake = GetCanTake();
             if (canTake == 0)
+            {
                 return;
+            }
 
             AddClips(canTake);
             TakeAmmos(canTake);
@@ -238,13 +253,19 @@ namespace MyMonoGame.Class
         protected virtual bool CanReload()
         {
             if (Engine.TimeManager.CurrentTime < GetNextReloadTime())
+            {
                 return false;
+            }
 
             if (GetClips() == MaxClips + ChamberedClip)
+            {
                 return false;
+            }
 
             if (GetAmmos() == 0)
+            {
                 return false;
+            }
 
             return true;
         }
@@ -254,14 +275,17 @@ namespace MyMonoGame.Class
             bool isEmptyReload = GetClips() == 0;
 
             int ammoDelta = MaxClips - GetClips();
-            if (!isEmptyReload) ammoDelta += ChamberedClip;
+            if (!isEmptyReload)
+            {
+                ammoDelta += ChamberedClip;
+            }
 
             return int.Min(ammoDelta, GetAmmos());
         }
 
         protected virtual void FireBullet()
         {
-            Vector2 origin = GetFirePos();
+            Vector2 origin = GetFirePosition();
             Vector2 direction = GetFireDirection(origin);
 
             BulletManager.FireBullet(origin, direction, MaxDistance, MOA, NumberOfBullets);
@@ -297,7 +321,7 @@ namespace MyMonoGame.Class
             nextReloadTime = Engine.TimeManager.CurrentTime + duration;
         }
 
-        protected virtual Vector2 GetFirePos()
+        protected virtual Vector2 GetFirePosition()
         {
             return fireAttachmentTransform.Position;
         }
@@ -306,7 +330,9 @@ namespace MyMonoGame.Class
         {
             Camera main = Camera.Main;
             if (!main)
+            {
                 return Vector2.Zero;
+            }
 
             MouseState mouseState = Mouse.GetState();
             Vector2 mouseWorldPos = main.ScreenToWorld(new Vector2(mouseState.X, mouseState.Y));

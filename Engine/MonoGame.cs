@@ -229,7 +229,10 @@ namespace MonoEngine
                     continue;
                 }
 
-                if (!behaviour.Enabled) continue;
+                if (!behaviour.Enabled)
+                {
+                    continue;
+                }
 
                 if (!behaviour.Started)
                 {
@@ -253,7 +256,10 @@ namespace MonoEngine
                     continue;
                 }
 
-                if (!renderer.IsVisible() || !renderer.Enabled) continue;
+                if (!renderer.IsVisible() || !renderer.Enabled)
+                {
+                    continue;
+                }
 
                 renderer.Draw();
             }
@@ -281,7 +287,6 @@ namespace MonoEngine
             groundTransform.Scale = new Vector2(50.0f, 0.5f);
 
             RectangleRenderer groundRectangleRenderer = groundObject.AddComponent<RectangleRenderer>();
-            groundRectangleRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             groundObject.AddComponent<ColliderBox>();
 
@@ -292,7 +297,6 @@ namespace MonoEngine
             rightWallTransform.Scale = new Vector2(0.5f, 50.0f);
 
             RectangleRenderer rightWallRenderer = rightWallObject.AddComponent<RectangleRenderer>();
-            rightWallRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             rightWallObject.AddComponent<ColliderBox>();
             rightWallObject.AddComponent<Ladder>();
@@ -304,7 +308,6 @@ namespace MonoEngine
             jumpTestWallTransform.Scale = new Vector2(0.5f, 49.0f);
 
             RectangleRenderer jumpTestWallRenderer = jumpTestWallObject.AddComponent<RectangleRenderer>();
-            jumpTestWallRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             jumpTestWallObject.AddComponent<ColliderBox>();
         }
