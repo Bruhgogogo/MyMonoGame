@@ -295,6 +295,7 @@ namespace MonoEngine
             rightWallRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             rightWallObject.AddComponent<ColliderBox>();
+            rightWallObject.AddComponent<Ladder>();
 
             GameObject jumpTestWallObject = new GameObject("JumpTestWall");
 
