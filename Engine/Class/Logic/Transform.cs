@@ -3,6 +3,9 @@ using System;
 
 namespace MonoEngine.Class
 {
+    /// <summary>
+    /// A hierarchical transform providing local/world position, rotation, and scale with cached world matrices.
+    /// </summary>
     public sealed class Transform : Component
     {
         private Vector2 localPosition = Vector2.Zero;
@@ -14,6 +17,9 @@ namespace MonoEngine.Class
 
         private Transform ParentTransform => GO?.Parent?.GetComponent<Transform>();
 
+        /// <summary>
+        /// Gets or sets the position relative to the parent transform.
+        /// </summary>
         public Vector2 LocalPosition
         {
             get => localPosition;
@@ -25,6 +31,9 @@ namespace MonoEngine.Class
             }
         }
 
+        /// <summary>
+        /// Gets or sets the scale relative to the parent transform.
+        /// </summary>
         public Vector2 LocalScale
         {
             get => localScale;
@@ -36,6 +45,9 @@ namespace MonoEngine.Class
             }
         }
 
+        /// <summary>
+        /// Gets or sets the rotation in radians relative to the parent transform.
+        /// </summary>
         public float LocalRotation
         {
             get => localRotation;
@@ -47,12 +59,16 @@ namespace MonoEngine.Class
             }
         }
 
+        /// <summary>
+        /// Gets or sets the world-space position. Assigning converts the value into local space.
+        /// </summary>
         public Vector2 Position
         {
             get => cachedWorldPosition;
             set
             {
                 Transform p = ParentTransform;
+
                 if (!p)
                 {
                     localPosition = value;
@@ -61,20 +77,26 @@ namespace MonoEngine.Class
                 {
                     localPosition = p.ToObjectSpace(value);
                 }
+
                 RecalculateCaches();
                 PropagateToChildren();
             }
         }
 
+        /// <summary>
+        /// Gets the world-space scale, or sets scale adjusted by the parent's world scale.
+        /// </summary>
         public Vector2 Scale
         {
             get
             {
                 Transform p = ParentTransform;
+
                 if (!p)
                 {
                     return localScale;
                 }
+
                 return new Vector2(
                     localScale.X * p.Scale.X,
                     localScale.Y * p.Scale.Y
@@ -83,6 +105,7 @@ namespace MonoEngine.Class
             set
             {
                 Transform p = ParentTransform;
+
                 if (!p)
                 {
                     localScale = value;
@@ -94,25 +117,32 @@ namespace MonoEngine.Class
                         p.Scale.Y != 0f ? value.Y / p.Scale.Y : value.Y
                     );
                 }
+
                 RecalculateCaches();
                 PropagateToChildren();
             }
         }
 
+        /// <summary>
+        /// Gets the world-space rotation in radians, or sets rotation adjusted by the parent's rotation.
+        /// </summary>
         public float Rotation
         {
             get
             {
                 Transform p = ParentTransform;
+
                 if (!p)
                 {
                     return localRotation;
                 }
+
                 return localRotation + p.Rotation;
             }
             set
             {
                 Transform p = ParentTransform;
+
                 if (!p)
                 {
                     localRotation = value;
@@ -121,21 +151,28 @@ namespace MonoEngine.Class
                 {
                     localRotation = value - p.Rotation;
                 }
+
                 RecalculateCaches();
                 PropagateToChildren();
             }
         }
 
+        /// <summary>
+        /// Gets the forward direction derived from world rotation.
+        /// </summary>
         public Vector2 Forward
         {
             get
             {
-                float cos = MathF.Cos(localRotation);
-                float sin = MathF.Sin(localRotation);
+                float cos = MathF.Cos(Rotation);
+                float sin = MathF.Sin(Rotation);
                 return new Vector2(cos, -sin);
             }
         }
 
+        /// <summary>
+        /// Gets the up direction, perpendicular to Forward.
+        /// </summary>
         public Vector2 Up
         {
             get
@@ -149,6 +186,7 @@ namespace MonoEngine.Class
         {
             Matrix localMatrix = GetLocalMatrix();
             Transform p = ParentTransform;
+
             if (p)
             {
                 cachedWorldMatrix = localMatrix * p.cachedWorldMatrix;
@@ -167,10 +205,13 @@ namespace MonoEngine.Class
             {
                 return;
             }
+
             var kids = GO.Childrens;
+
             for (int i = 0; i < kids.Count; i++)
             {
                 Transform ct = kids[i].GetComponent<Transform>();
+
                 if (ct)
                 {
                     ct.RecalculateCaches();
@@ -179,17 +220,26 @@ namespace MonoEngine.Class
             }
         }
 
+        /// <summary>
+        /// Converts a local-space point to world space using the cached world matrix.
+        /// </summary>
         public Vector2 ToWorldSpace(Vector2 localPoint)
         {
             return Vector2.Transform(localPoint, cachedWorldMatrix);
         }
 
+        /// <summary>
+        /// Converts a world-space point to local space by inverting the cached world matrix.
+        /// </summary>
         public Vector2 ToObjectSpace(Vector2 worldPoint)
         {
             Matrix inverseMatrix = Matrix.Invert(cachedWorldMatrix);
             return Vector2.Transform(worldPoint, inverseMatrix);
         }
 
+        /// <summary>
+        /// Computes this transform expressed relative to another transform's space.
+        /// </summary>
         public Transform ToTransformSpace(Transform other)
         {
             Transform result = new Transform();
@@ -202,6 +252,9 @@ namespace MonoEngine.Class
             return result;
         }
 
+        /// <summary>
+        /// Reconstructs a world-space transform from a relative transform.
+        /// </summary>
         public Transform FromTransformSpace(Transform relative)
         {
             Transform result = new Transform();
@@ -214,50 +267,74 @@ namespace MonoEngine.Class
             return result;
         }
 
+        /// <summary>
+        /// Rotates a direction vector by local rotation.
+        /// </summary>
         public Vector2 TransformDirection(Vector2 direction)
         {
             float cos = MathF.Cos(localRotation);
             float sin = MathF.Sin(localRotation);
+
             return new Vector2(
                 direction.X * cos - direction.Y * sin,
                 direction.X * sin + direction.Y * cos
             );
         }
 
+        /// <summary>
+        /// Rotates a direction vector by the inverse of local rotation.
+        /// </summary>
         public Vector2 InverseTransformDirection(Vector2 direction)
         {
             float cos = MathF.Cos(-localRotation);
             float sin = MathF.Sin(-localRotation);
+
             return new Vector2(
                 direction.X * cos - direction.Y * sin,
                 direction.X * sin + direction.Y * cos
             );
         }
 
+        /// <summary>
+        /// Moves the transform by a world-space translation offset.
+        /// </summary>
         public void Translate(Vector2 translation)
         {
             Position += translation;
         }
 
+        /// <summary>
+        /// Moves the transform by world-space x and y offsets.
+        /// </summary>
         public void Translate(float x, float y)
         {
             Position += new Vector2(x, y);
         }
 
+        /// <summary>
+        /// Rotates the transform by an angle in radians.
+        /// </summary>
         public void Rotate(float angleRadians)
         {
             Rotation += angleRadians;
         }
 
+        /// <summary>
+        /// Orients the transform so its Forward axis points toward a world-space target.
+        /// </summary>
         public void LookAt(Vector2 target)
         {
             Vector2 direction = target - Position;
+
             if (direction != Vector2.Zero)
             {
                 Rotation = MathF.Atan2(-direction.Y, direction.X);
             }
         }
 
+        /// <summary>
+        /// Returns the cached world matrix.
+        /// </summary>
         public Matrix GetMatrix()
         {
             return cachedWorldMatrix;
@@ -273,7 +350,7 @@ namespace MonoEngine.Class
 
         public override string ToString()
         {
-            return $"Position: {Position}, Rotation: {Rotation:F2}), Scale: {Scale}";
+            return $"Position: {Position}, Rotation: {Rotation:F2}, Scale: {Scale}";
         }
     }
 }

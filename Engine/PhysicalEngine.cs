@@ -157,6 +157,9 @@ namespace MonoEngine
             public OverlapParams Params;
         }
 
+        /// <summary>
+        /// Returns all colliders overlapping the given collider, filtered by the supplied parameters.
+        /// </summary>
         static public List<OverlapResult> OverlapCollider(MonoCollisionActor targetMonoCollisionActor, OverlapParams overlapParams)
         {
             List<OverlapResult> results = new List<OverlapResult>();
@@ -221,12 +224,18 @@ namespace MonoEngine
             return results;
         }
 
+        /// <summary>
+        /// Returns all colliders overlapping the given collider across all layers, with no collider filtering.
+        /// </summary>
         static public List<OverlapResult> OverlapCollider(MonoCollisionActor targetMonoCollisionActor)
         {
             OverlapParams overlapParams = new OverlapParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
             return OverlapCollider(targetMonoCollisionActor, overlapParams);
         }
 
+        /// <summary>
+        /// Returns all colliders overlapping an oriented box, filtered by the supplied parameters.
+        /// </summary>
         static public List<OverlapResult> OverlapBox(Vector2 center, Vector2 size, float rotation, OverlapParams overlapParams)
         {
             float c = MathF.Cos(rotation);
@@ -243,12 +252,18 @@ namespace MonoEngine
             return OverlapCollider(monoCollisionActor, overlapParams);
         }
 
+        /// <summary>
+        /// Returns all colliders overlapping an oriented box across all layers, with no collider filtering.
+        /// </summary>
         static public List<OverlapResult> OverlapBox(Vector2 center, Vector2 size, float rotation)
         {
             OverlapParams overlapParams = new OverlapParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
-            return OverlapBox(center, size, rotation);
+            return OverlapBox(center, size, rotation, overlapParams);
         }
 
+        /// <summary>
+        /// Returns all colliders overlapping a circle, filtered by the supplied parameters.
+        /// </summary>
         static public List<OverlapResult> OverlapSphere(Vector2 center, float radius, OverlapParams overlapParams)
         {
             BoundingCircle2D circle2D = new BoundingCircle2D(center, radius);
@@ -258,6 +273,9 @@ namespace MonoEngine
             return OverlapCollider(monoCollisionActor, overlapParams);
         }
 
+        /// <summary>
+        /// Returns all colliders overlapping a circle across all layers, with no collider filtering.
+        /// </summary>
         static public List<OverlapResult> OverlapSphere(Vector2 center, float radius)
         {
             OverlapParams overlapParams = new OverlapParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
@@ -272,6 +290,9 @@ namespace MonoEngine
             public float BestExitTime;
         }
 
+        /// <summary>
+        /// Casts a ray and returns the closest hit, filtered by the supplied parameters.
+        /// </summary>
         static public RaycastResult Raycast(Vector2 origin, Vector2 direction, RaycastParams raycastParams)
         {
             if (direction == Vector2.Zero)
@@ -367,6 +388,9 @@ namespace MonoEngine
             return new RaycastResult(state.BestGameObject, state.BestMonoCollision, enterPoint, collisionResult.Normal, rayDirection, (lineSegment.Start - enterPoint).Length(), state.BestEnterTime, state.BestExitTime, true);
         }
 
+        /// <summary>
+        /// Casts a ray while honoring a single collider filter, defaulting to excluding it across all layers.
+        /// </summary>
         static public RaycastResult Raycast(Vector2 origin, Vector2 direction, MonoCollisionActor collider, PhysicsFilter raycastFilter = PhysicsFilter.Exclude, PhysicsBroadphaseFilter raycastBroadphaseFilter = PhysicsBroadphaseFilter.All)
         {
             HashSet<MonoCollisionActor> filter = new HashSet<MonoCollisionActor> { collider };
@@ -374,6 +398,9 @@ namespace MonoEngine
             return Raycast(origin, direction, raycastParams);
         }
 
+        /// <summary>
+        /// Casts a ray across all layers with no collider filtering.
+        /// </summary>
         static public RaycastResult Raycast(Vector2 origin, Vector2 direction)
         {
             RaycastParams raycastParams = new RaycastParams(EMPTY_ACTOR_HASH_SET, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
@@ -399,12 +426,12 @@ namespace MonoEngine
 
                     foreach (Behaviour firstBehaviour in firstBehaviours)
                     {
-                        firstBehaviour?.OnCollision(pair.FirstResult, second.GO, firstPhysicsBody3D);
+                        firstBehaviour?.OnCollision(pair.FirstResult, second.GO, secondPhysicsBody3D);
                     }
 
                     foreach (Behaviour secondBehaviour in secondBehaviours)
                     {
-                        secondBehaviour?.OnCollision(pair.SecondResult, first.GO, secondPhysicsBody3D);
+                        secondBehaviour?.OnCollision(pair.SecondResult, first.GO, firstPhysicsBody3D);
                     }
                 }
             }

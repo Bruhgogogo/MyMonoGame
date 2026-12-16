@@ -5,15 +5,24 @@ using System;
 
 namespace MonoEngine.Class
 {
+    /// <summary>
+    /// Adapter bridging a CollisionShape2D to the engine's collision world, carrying a back-reference to its owner GameObject.
+    /// </summary>
     public sealed class MonoCollisionActor : ICollisionActor
     {
         static private int internalID = 0;
 
+        /// <summary>
+        /// The unique identifier assigned to this actor.
+        /// </summary>
         public int Id { get; }
 
         public CollisionShape2D shape;
         public CollisionShape2D Shape => shape;
 
+        /// <summary>
+        /// The GameObject that owns this actor.
+        /// </summary>
         public GameObject GO;
 
         public MonoCollisionActor(CollisionShape2D collisionShape, GameObject go)
@@ -24,11 +33,18 @@ namespace MonoEngine.Class
         }
     }
 
+    /// <summary>
+    /// Base component that maintains a CollisionShape2D in the collision world, tracking transform changes and offset adjustments.
+    /// </summary>
     public class Collider : Behaviour
     {
         public Transform transform;
 
         private Vector2 positionOffset = Vector2.Zero;
+
+        /// <summary>
+        /// Gets or sets a local-space position offset applied to the generated shape.
+        /// </summary>
         public Vector2 PositionOffset
         {
             get => positionOffset;
@@ -38,12 +54,17 @@ namespace MonoEngine.Class
                 {
                     return;
                 }
+
                 positionOffset = value;
                 offsetDirty = true;
             }
         }
 
         private float rotationOffset = 0.0f;
+
+        /// <summary>
+        /// Gets or sets a rotation offset in radians applied to the generated shape.
+        /// </summary>
         public float RotationOffset
         {
             get => rotationOffset;
@@ -53,12 +74,17 @@ namespace MonoEngine.Class
                 {
                     return;
                 }
+
                 rotationOffset = value;
                 offsetDirty = true;
             }
         }
 
         private Vector2 scaleOffset = Vector2.One;
+
+        /// <summary>
+        /// Gets or sets a scale offset multiplied into the generated shape's size.
+        /// </summary>
         public Vector2 ScaleOffset
         {
             get => scaleOffset;
@@ -68,14 +94,19 @@ namespace MonoEngine.Class
                 {
                     return;
                 }
+
                 scaleOffset = value;
                 offsetDirty = true;
             }
         }
 
         private bool isStatic = true;
-        public bool IsStatic 
-        { 
+
+        /// <summary>
+        /// Gets or sets whether this collider is static. Cannot be changed after the component has started.
+        /// </summary>
+        public bool IsStatic
+        {
             get
             {
                 return isStatic;
@@ -86,10 +117,14 @@ namespace MonoEngine.Class
                 {
                     return;
                 }
+
                 isStatic = value;
             }
         }
 
+        /// <summary>
+        /// The current collision shape, rebuilt when the transform or offsets change.
+        /// </summary>
         public CollisionShape2D Shape
         {
             get
@@ -99,6 +134,10 @@ namespace MonoEngine.Class
         }
 
         protected MonoCollisionActor collisionActor;
+
+        /// <summary>
+        /// The collision-world actor backing this collider.
+        /// </summary>
         public MonoCollisionActor CollisionActor
         {
             get
@@ -154,11 +193,17 @@ namespace MonoEngine.Class
             }
         }
 
+        /// <summary>
+        /// Returns whether the tracked transform has changed since the last record.
+        /// </summary>
         protected bool IsTransformChanged()
         {
             return lastPosition != transform.Position || lastScale != transform.Scale || lastRotation != transform.Rotation;
         }
 
+        /// <summary>
+        /// Snapshots the current transform for change detection.
+        /// </summary>
         protected void RecordLastTransform()
         {
             lastPosition = transform.Position;
@@ -166,59 +211,95 @@ namespace MonoEngine.Class
             lastRotation = transform.Rotation;
         }
 
+        /// <summary>
+        /// Tests whether this collider's shape intersects another collider's shape.
+        /// </summary>
         public bool IntersectsWith(Collider otherCollider)
         {
             return Shape.Intersects(otherCollider.Shape);
         }
 
+        /// <summary>
+        /// Tests whether this collider's shape intersects a line.
+        /// </summary>
         public bool IntersectsWith(Line2D line2D)
         {
             return Shape.Intersects(line2D);
         }
 
+        /// <summary>
+        /// Tests whether this collider's shape intersects a line segment.
+        /// </summary>
         public bool IntersectsWith(LineSegment2D lineSegment2D)
         {
             return Shape.Intersects(lineSegment2D);
         }
 
+        /// <summary>
+        /// Tests whether this collider's shape intersects a ray.
+        /// </summary>
         public bool IntersectsWith(Ray2D ray2D)
         {
             return Shape.Intersects(ray2D);
         }
 
+        /// <summary>
+        /// Tests intersection with a line segment and returns the entry and exit parametric times.
+        /// </summary>
         public bool IntersectsWith(LineSegment2D lineSegment2D, out float? TimeMin, out float? TimeMax)
         {
             return Shape.Intersects(lineSegment2D, out TimeMin, out TimeMax);
         }
 
+        /// <summary>
+        /// Tests intersection with a ray and returns the entry and exit parametric times.
+        /// </summary>
         public bool IntersectsWith(Ray2D ray2D, out float? TimeMin, out float? TimeMax)
         {
             return Shape.Intersects(ray2D, out TimeMin, out TimeMax);
         }
 
+        /// <summary>
+        /// Tests whether this collider's bounding box intersects another collider's bounding box.
+        /// </summary>
         public bool BoundingBoxIntersectsWith(Collider otherCollider)
         {
             return Shape.BoundingBox.Intersects(otherCollider.Shape.BoundingBox);
         }
 
+        /// <summary>
+        /// Tests whether this collider's bounding box intersects a line segment's bounds.
+        /// </summary>
         public bool BoundingBoxIntersectsWith(LineSegment2D lineSegment2D)
         {
             return Shape.BoundingBox.Intersects(lineSegment2D.GetBounds());
         }
 
+        /// <summary>
+        /// Resolves a collision between this collider's shape and another collider's shape.
+        /// </summary>
         public bool ResovleCollision(Collider otherCollider, out CollisionResult2D result)
         {
             return Shape.TryGetCollision(otherCollider.Shape, out result);
         }
 
+        /// <summary>
+        /// Resolves a collision between this collider's bounding box and another collider's bounding box.
+        /// </summary>
         public bool ResovleBoundingBoxCollision(Collider otherCollider, out CollisionResult2D result)
         {
             return Shape.BoundingBox.TryGetCollision(otherCollider.Shape.BoundingBox, out result);
         }
 
+        /// <summary>
+        /// Builds the collision shape for this collider. Implemented by derived classes.
+        /// </summary>
         protected virtual CollisionShape2D BuildCollisionShape() { throw new NotSupportedException("MonoEngine: Attempt to call BuildCollisionShape on base Collider"); }
     }
 
+    /// <summary>
+    /// A box-shaped collider generating an oriented bounding box from the transform and offsets.
+    /// </summary>
     public class ColliderBox : Collider
     {
         protected override CollisionShape2D BuildCollisionShape()
@@ -236,11 +317,14 @@ namespace MonoEngine.Class
         }
     }
 
+    /// <summary>
+    /// A circle-shaped collider generating a bounding circle from the transform position and largest scale axis.
+    /// </summary>
     public class ColliderSphere : Collider
     {
         protected override CollisionShape2D BuildCollisionShape()
         {
-            BoundingCircle2D circle2D = new BoundingCircle2D(transform.Position, MathF.Max(transform.Scale.X, transform.Scale.Y));
+            BoundingCircle2D circle2D = new BoundingCircle2D(transform.Position, MathF.Max(transform.Scale.X, transform.Scale.Y) * MathF.Max(ScaleOffset.X, ScaleOffset.Y));
             return new CollisionShape2D(circle2D);
         }
     }

@@ -6,11 +6,21 @@ using System.Collections.Generic;
 
 namespace MonoEngine.Class
 {
+    /// <summary>
+    /// A kinematic-style mover that translates by velocity and resolves penetration against overlap results.
+    /// </summary>
     public sealed class CharacterController : PhysicsBody
     {
+        /// <summary>
+        /// Whether the last MoveAndSlide resolved a contact whose normal was within the walkable slope angle.
+        /// </summary>
         public bool IsGrounded { get; private set; }
 
         private float maxSlopeAngle = MathF.Cos(45.0f * MathFEx.Deg2Rad);
+
+        /// <summary>
+        /// Gets or sets the maximum walkable slope in radians, stored internally as its cosine for fast dot-product comparison.
+        /// </summary>
         public float MaxSlopeAngle
         {
             get
@@ -23,6 +33,9 @@ namespace MonoEngine.Class
             }
         }
 
+        /// <summary>
+        /// Advances the body by velocity scaled by deltaTime, then resolves penetration and clips velocity against contacts.
+        /// </summary>
         public void MoveAndSlide(List<OverlapResult> overlapResults, float deltaTime)
         {
             transform.Translate(Velocity * deltaTime);
@@ -38,8 +51,7 @@ namespace MonoEngine.Class
             if (results.Count == 0)
             {
                 return;
-            } 
-                
+            }
 
             foreach (var result in results)
             {
@@ -54,7 +66,10 @@ namespace MonoEngine.Class
 
         private void ClipVelocity(List<OverlapResult> results)
         {
-            if (results.Count == 0) return;
+            if (results.Count == 0)
+            {
+                return;
+            }
 
             Vector2 copyVelocity = Velocity;
 
@@ -63,6 +78,7 @@ namespace MonoEngine.Class
                 foreach (var result in results)
                 {
                     float normalVelocity = Vector2.Dot(copyVelocity, result.Normal);
+
                     if (normalVelocity >= 0f)
                     {
                         continue;
@@ -71,6 +87,7 @@ namespace MonoEngine.Class
                     copyVelocity -= result.Normal * normalVelocity;
 
                     float adjust = Vector2.Dot(copyVelocity, result.Normal);
+
                     if (adjust < 0f)
                     {
                         copyVelocity -= result.Normal * adjust;

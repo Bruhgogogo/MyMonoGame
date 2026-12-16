@@ -2,21 +2,39 @@
 
 namespace MonoEngine.Class
 {
+    /// <summary>
+    /// Controls when the audio listener recalculates its velocity.
+    /// </summary>
     public enum AudioVelocityUpdateMode
     {
         FixedUpdate,
         Update,
-        Manuel
+        Manual
     }
 
+    /// <summary>
+    /// A singleton-style audio listener that tracks positional velocity for spatial audio calculations.
+    /// </summary>
     public sealed class AudioListener : Behaviour
     {
+        /// <summary>
+        /// The transform representing the listener position in world space.
+        /// </summary>
         public Transform transform;
 
+        /// <summary>
+        /// The globally active listener instance, assigned automatically on Awake.
+        /// </summary>
         public static AudioListener Main;
 
+        /// <summary>
+        /// Determines whether velocity is sampled during Update or FixedUpdate.
+        /// </summary>
         public AudioVelocityUpdateMode Mode = AudioVelocityUpdateMode.Update;
 
+        /// <summary>
+        /// The current listener velocity in units per second.
+        /// </summary>
         public Vector2 Velocity = Vector2.Zero;
 
         private Vector2 lastPosition = Vector2.Zero;

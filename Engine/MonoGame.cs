@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
-using MonoGame.Extended;
+
 using MyMonoGame.Class;
 
 using System;
@@ -18,7 +18,15 @@ namespace MonoEngine
         private float unscaledTime = 0.0f;
 
         public float TimeScale = 1.0f;
+
+        /// <summary>
+        /// The scaled engine time elapsed since startup, advanced by TimeScale.
+        /// </summary>
         public float CurrentTime => time;
+
+        /// <summary>
+        /// The unscaled engine time elapsed since startup, unaffected by TimeScale.
+        /// </summary>
         public float CurrentUnscaledTime => unscaledTime;
 
         public void AddTime(float deltaTime)
@@ -31,9 +39,11 @@ namespace MonoEngine
     public sealed class MonoEngine : Game
     {
         static public SpriteBatch SpriteBatch { get; private set; }
-
         static public Texture2D WhitePixel { get; private set; }
 
+        /// <summary>
+        /// Gets or sets the viewport size in pixels. Setting it resizes the back buffer.
+        /// </summary>
         static public Vector2 ViewportSize
         {
             get
@@ -48,6 +58,9 @@ namespace MonoEngine
             }
         }
 
+        /// <summary>
+        /// Gets or sets whether the game window can be resized by the user.
+        /// </summary>
         static public bool WindowResizable
         {
             get
@@ -60,6 +73,9 @@ namespace MonoEngine
             }
         }
 
+        /// <summary>
+        /// Gets or sets whether the game runs in full-screen mode.
+        /// </summary>
         static public bool IsFullScreen
         {
             get
@@ -73,6 +89,9 @@ namespace MonoEngine
             }
         }
 
+        /// <summary>
+        /// Gets or sets the target update interval in milliseconds.
+        /// </summary>
         static public int TargetElaspedTime
         {
             get
@@ -88,23 +107,38 @@ namespace MonoEngine
         static public List<Renderer> RendererList { get; private set; }
         static public List<Behaviour> BehaviourList { get; private set; }
         static public List<GCObject> PendingGCList { get; private set; }
+
+        /// <summary>
+        /// The content manager used for loading game resources.
+        /// </summary>
         static public ContentManager ResourceManager { get; private set; }
+
+        /// <summary>
+        /// The engine time manager tracking scaled and unscaled time.
+        /// </summary>
         static public MonoTime TimeManager { get; private set; }
 
         static private MonoEngine MainGameInstance;
         static private PhysicalEngine physicalEngine;
         static private GraphicsDeviceManager Graphics;
 
+        /// <summary>
+        /// Conversion factor from meters to pixels.
+        /// </summary>
         public const float METER_TO_PIXEL = 128.0f;
+
+        /// <summary>
+        /// Conversion factor from pixels to meters.
+        /// </summary>
         public const float PIXEL_TO_METER = 1.0f / METER_TO_PIXEL;
 
-        public const int DEFAULT_RENDERER_LIST_SIZE = 1024;
-        public const int DEFAULT_BEHAVIOUR_LIST_SIZE = 1024;
-        public const int DEFAULT_GC_LIST_SIZE = 512;
+        private const int DEFAULT_RENDERER_LIST_SIZE = 1024;
+        private const int DEFAULT_BEHAVIOUR_LIST_SIZE = 1024;
+        private const int DEFAULT_GC_LIST_SIZE = 512;
 
-        public const int DEFAULT_WINDOW_WIDTH = 1280;
-        public const int DEFAULT_WINDOW_HEIGHT = 720;
-        public const string DEFAULT_WINDOW_TITLE = "My Test";
+        private const int DEFAULT_WINDOW_WIDTH = 1280;
+        private const int DEFAULT_WINDOW_HEIGHT = 720;
+        private const string DEFAULT_WINDOW_TITLE = "My Test";
 
         public MonoEngine()
         {
