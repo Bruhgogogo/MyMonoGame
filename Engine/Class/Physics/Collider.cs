@@ -34,7 +34,10 @@ namespace MonoEngine.Class
             get => positionOffset;
             set
             {
-                if (positionOffset == value) return;
+                if (positionOffset == value)
+                {
+                    return;
+                }
                 positionOffset = value;
                 offsetDirty = true;
             }
@@ -46,7 +49,10 @@ namespace MonoEngine.Class
             get => rotationOffset;
             set
             {
-                if (rotationOffset == value) return;
+                if (rotationOffset == value)
+                {
+                    return;
+                }
                 rotationOffset = value;
                 offsetDirty = true;
             }
@@ -58,7 +64,10 @@ namespace MonoEngine.Class
             get => scaleOffset;
             set
             {
-                if (scaleOffset == value) return;
+                if (scaleOffset == value)
+                {
+                    return;
+                }
                 scaleOffset = value;
                 offsetDirty = true;
             }
@@ -73,7 +82,10 @@ namespace MonoEngine.Class
             }
             set
             {
-                if (Started) return;
+                if (Started)
+                {
+                    return;
+                }
                 isStatic = value;
             }
         }
@@ -116,7 +128,11 @@ namespace MonoEngine.Class
 
         public override void FixedUpdate(GameTime gameTime)
         {
-            if (IsStatic) return;
+            if (IsStatic)
+            {
+                return;
+            }
+
             if (IsTransformChanged())
             {
                 RecordLastTransform();
@@ -133,7 +149,9 @@ namespace MonoEngine.Class
         protected override void OnDestroy()
         {
             if (PhysicalEngine.CollisionWorld.Contains(collisionActor))
+            {
                 PhysicalEngine.CollisionWorld.Remove(collisionActor);
+            }
         }
 
         protected bool IsTransformChanged()

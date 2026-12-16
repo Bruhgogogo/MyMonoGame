@@ -20,8 +20,14 @@ namespace MonoEngine.Class
             get => parent;
             set
             {
-                if (parent == value || value == this) return;
-                if (value != null && value.IsChildOf(this)) return;
+                if (parent == value || value == this)
+                {
+                    return;
+                }
+                if (value != null && value.IsChildOf(this))
+                {
+                    return;
+                }
 
                 if (parent != null)
                 {
@@ -34,7 +40,12 @@ namespace MonoEngine.Class
 
                 string parentPath = PathOf(parent);
                 string uniqueName = MakeUniqueName(parentPath, name);
-                if (uniqueName != name) name = uniqueName;
+
+                if (uniqueName != name)
+                {
+                    name = uniqueName;
+                }
+
                 RegisterSubtree(parentPath);
             }
         }
@@ -47,7 +58,10 @@ namespace MonoEngine.Class
             set
             {
                 string newName = value ?? $"GameObject{InstanceId}";
-                if (newName == name) return;
+                if (newName == name)
+                {
+                    return;
+                }
 
                 UnregisterSubtree();
                 string uniqueName = MakeUniqueName(PathOf(parent), newName);
@@ -69,15 +83,25 @@ namespace MonoEngine.Class
 
         public static GameObject Find(string fullPath)
         {
-            if (string.IsNullOrWhiteSpace(fullPath)) return null;
+            if (string.IsNullOrWhiteSpace(fullPath))
+            {
+                return null;
+            }
+
             pathToGameObject.TryGetValue(fullPath, out var go);
             return go;
         }
 
         public GameObject FindChild(string childName)
         {
-            if (this == null) return null;
-            if (string.IsNullOrWhiteSpace(childName)) return this;
+            if (this == null)
+            {
+                return null;
+            }
+            if (string.IsNullOrWhiteSpace(childName))
+            {
+                return this;
+            }
 
             string target = path == null ? childName : path + "/" + childName;
             pathToGameObject.TryGetValue(target, out var go);
@@ -86,20 +110,37 @@ namespace MonoEngine.Class
 
         public bool IsChildOf(GameObject other)
         {
-            if (other == null || parent == null) return false;
+            if (other == null || parent == null)
+            {
+                return false;
+            }
+
             for (GameObject p = parent; p != null; p = p.parent)
-                if (p == other) return true;
+            {
+                if (p == other)
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
         public bool GetComponentInChildren<T>(out T component) where T : Component
         {
             component = GetComponent<T>();
-            if (component) return true;
+            if (component)
+            {
+                return true;
+            }
 
             foreach (var child in children)
+            {
                 if (child.GetComponentInChildren(out component))
+                {
                     return true;
+                }
+            }
 
             component = null;
             return false;
@@ -123,15 +164,24 @@ namespace MonoEngine.Class
         public T GetOrAddComponent<T>() where T : Component, new()
         {
             T component = GetComponent<T>();
-            if (!component) component = AddComponent<T>();
+
+            if (!component)
+            {
+                component = AddComponent<T>();
+            }
+
             return component;
         }
 
         public T GetComponent<T>() where T : Component
         {
             foreach (var comp in components)
+            {
                 if (comp is T t && comp)
+                {
                     return t;
+                }
+            }
             return null;
         }
 
@@ -139,8 +189,12 @@ namespace MonoEngine.Class
         {
             var result = new List<T>();
             foreach (var comp in components)
+            {
                 if (comp is T t && comp)
+                {
                     result.Add(t);
+                }
+            }
             return result;
         }
 
@@ -149,13 +203,22 @@ namespace MonoEngine.Class
         private static string MakeUniqueName(string parentPath, string desired)
         {
             desired = string.IsNullOrWhiteSpace(desired) ? $"GameObject{nextId}" : desired;
-            if (!HasNameInParent(parentPath, desired)) return desired;
+            if (!HasNameInParent(parentPath, desired))
+            {
+                return desired;
+            }
 
             string candidate = desired + InstanceIdOfScope(nextId);
-            if (!HasNameInParent(parentPath, candidate)) return candidate;
+            if (!HasNameInParent(parentPath, candidate))
+            {
+                return candidate;
+            }
 
             int n = 1;
-            while (HasNameInParent(parentPath, desired + InstanceIdOfScope(nextId) + n)) n++;
+            while (HasNameInParent(parentPath, desired + InstanceIdOfScope(nextId) + n))
+            {
+                n++;
+            }
             return desired + InstanceIdOfScope(nextId) + n;
         }
 
@@ -172,15 +235,22 @@ namespace MonoEngine.Class
             path = parentPath == null ? name : parentPath + "/" + name;
             pathToGameObject[path] = this;
             foreach (var child in children)
+            {
                 child.RegisterSubtree(path);
+            }
         }
 
         private void UnregisterSubtree()
         {
-            if (path == null) return;
+            if (path == null)
+            {
+                return;
+            }
             pathToGameObject.Remove(path);
             foreach (var child in children)
+            {
                 child.UnregisterSubtree();
+            }
         }
 
         protected override void OnDestroy()

@@ -29,7 +29,9 @@ namespace MonoEngine.MonoUtils
             float distance = direction.Length();
 
             if (distance <= maxDistanceDelta || distance == 0f)
+            {
                 return target;
+            }
 
             return current + direction / distance * maxDistanceDelta;
         }
@@ -81,15 +83,8 @@ namespace MonoEngine.MonoUtils
             return SmoothDamp(current, target, ref currentVelocity, smoothTime, float.PositiveInfinity, deltaTime);
         }
 
-        public static Vector2 ScreenToWorld(Vector2 screenPos, Camera camera)
-        {
-            Vector2 offset = screenPos - MonoEngine.ViewportSize * 0.5f;
-            return camera.transform.Position + offset / camera.transform.Scale;
-        }
-
         public static Vector2 Lerp(Vector2 a, Vector2 b, float t)
         {
-            t = MathHelper.Clamp(t, 0f, 1f);
             return new Vector2(
                 a.X + (b.X - a.X) * t,
                 a.Y + (b.Y - a.Y) * t
@@ -99,10 +94,17 @@ namespace MonoEngine.MonoUtils
         public static Vector2 InverseLerp(Vector2 a, Vector2 b, Vector2 value)
         {
             Vector2 result = Vector2.Zero;
+
             if (b.X != a.X)
-                result.X = MathHelper.Clamp((value.X - a.X) / (b.X - a.X), 0f, 1f);
+            {
+                result.X = (value.X - a.X) / (b.X - a.X);
+            }
+
             if (b.Y != a.Y)
-                result.Y = MathHelper.Clamp((value.Y - a.Y) / (b.Y - a.Y), 0f, 1f);
+            {
+                result.Y = (value.Y - a.Y) / (b.Y - a.Y);
+            }
+
             return result;
         }
 
@@ -149,7 +151,9 @@ namespace MonoEngine.MonoUtils
         {
             Vector2 dir = to - from;
             if (dir != Vector2.Zero)
+            {
                 dir.Normalize();
+            }
             return dir;
         }
 
@@ -178,7 +182,10 @@ namespace MonoEngine.MonoUtils
         {
             float dot = Vector2.Dot(vector, onto);
             float ontoLenSq = onto.LengthSquared();
-            if (ontoLenSq == 0f) return Vector2.Zero;
+            if (ontoLenSq == 0f)
+            {
+                return Vector2.Zero;
+            }
             return onto * (dot / ontoLenSq);
         }
 
@@ -199,7 +206,6 @@ namespace MonoEngine.MonoUtils
 
         public static Vector2 SmoothStep(Vector2 a, Vector2 b, float t)
         {
-            t = MathHelper.Clamp(t, 0f, 1f);
             t = t * t * (3f - 2f * t);
             return new Vector2(
                 a.X + (b.X - a.X) * t,
@@ -210,6 +216,150 @@ namespace MonoEngine.MonoUtils
         public static Vector2 Abs(Vector2 vector)
         {
             return new Vector2(MathF.Abs(vector.X), MathF.Abs(vector.Y));
+        }
+
+        public static Vector2 EaseSquareIn(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseSquareIn(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseSquareOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseSquareOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseSquareInOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseSquareInOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseQuadIn(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseQuadIn(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseQuadOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseQuadOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseQuadInOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseQuadInOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseCubicIn(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseCubicIn(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseCubicOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseCubicOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseCubicInOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseCubicInOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseSineIn(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseSineIn(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseSineOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseSineOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseSineInOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseSineInOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseBounceIn(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseBounceIn(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseBounceOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseBounceOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseBounceInOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseBounceInOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseElasticIn(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseElasticIn(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseElasticOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseElasticOut(t);
+                return Lerp(a, b, t);
+            }
+        }
+
+        public static Vector2 EaseElasticInOut(Vector2 a, Vector2 b, float t)
+        {
+            {
+                t = MathFEx.EaseElasticInOut(t);
+                return Lerp(a, b, t);
+            }
         }
     }
 }

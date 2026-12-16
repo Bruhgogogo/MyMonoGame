@@ -54,9 +54,13 @@ namespace MonoEngine.Class
             {
                 Transform p = ParentTransform;
                 if (!p)
+                {
                     localPosition = value;
+                }
                 else
+                {
                     localPosition = p.ToObjectSpace(value);
+                }
                 RecalculateCaches();
                 PropagateToChildren();
             }
@@ -67,7 +71,10 @@ namespace MonoEngine.Class
             get
             {
                 Transform p = ParentTransform;
-                if (!p) return localScale;
+                if (!p)
+                {
+                    return localScale;
+                }
                 return new Vector2(
                     localScale.X * p.Scale.X,
                     localScale.Y * p.Scale.Y
@@ -97,16 +104,23 @@ namespace MonoEngine.Class
             get
             {
                 Transform p = ParentTransform;
-                if (!p) return localRotation;
+                if (!p)
+                {
+                    return localRotation;
+                }
                 return localRotation + p.Rotation;
             }
             set
             {
                 Transform p = ParentTransform;
                 if (!p)
+                {
                     localRotation = value;
+                }
                 else
+                {
                     localRotation = value - p.Rotation;
+                }
                 RecalculateCaches();
                 PropagateToChildren();
             }
@@ -149,7 +163,10 @@ namespace MonoEngine.Class
 
         internal void PropagateToChildren()
         {
-            if (!GO) return;
+            if (!GO)
+            {
+                return;
+            }
             var kids = GO.Childrens;
             for (int i = 0; i < kids.Count; i++)
             {
@@ -236,7 +253,9 @@ namespace MonoEngine.Class
         {
             Vector2 direction = target - Position;
             if (direction != Vector2.Zero)
+            {
                 Rotation = MathF.Atan2(-direction.Y, direction.X);
+            }
         }
 
         public Matrix GetMatrix()

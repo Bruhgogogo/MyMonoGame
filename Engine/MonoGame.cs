@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
-
+using MonoGame.Extended;
 using MyMonoGame.Class;
 
 using System;
@@ -12,6 +12,22 @@ using System.Collections.Generic;
 
 namespace MonoEngine
 {
+    public sealed class MonoTime
+    {
+        private float time = 0.0f;
+        private float unscaledTime = 0.0f;
+
+        public float TimeScale = 1.0f;
+        public float CurrentTime => time;
+        public float CurrentUnscaledTime => unscaledTime;
+
+        public void AddTime(float deltaTime)
+        {
+            time += deltaTime * TimeScale;
+            unscaledTime += deltaTime;
+        }
+    }
+
     public sealed class MonoEngine : Game
     {
         static public SpriteBatch SpriteBatch { get; private set; }
@@ -73,6 +89,7 @@ namespace MonoEngine
         static public List<Behaviour> BehaviourList { get; private set; }
         static public List<GCObject> PendingGCList { get; private set; }
         static public ContentManager ResourceManager { get; private set; }
+        static public MonoTime TimeManager { get; private set; }
 
         static private MonoEngine MainGameInstance;
         static private PhysicalEngine physicalEngine;
@@ -121,6 +138,8 @@ namespace MonoEngine
             RendererList = new List<Renderer>(DEFAULT_RENDERER_LIST_SIZE);
             BehaviourList = new List<Behaviour>(DEFAULT_BEHAVIOUR_LIST_SIZE);
             PendingGCList = new List<GCObject>(DEFAULT_GC_LIST_SIZE);
+
+            TimeManager = new MonoTime();
 
             LoadScene();
         }
@@ -188,7 +207,10 @@ namespace MonoEngine
             {
                 Behaviour behaviour = BehaviourList[i];
 
-                if (!behaviour || !behaviour.Enabled) continue;
+                if (!behaviour || !behaviour.Enabled)
+                {
+                    continue;
+                }
 
                 behaviour.FixedUpdate(gameTime);
             }
@@ -198,6 +220,9 @@ namespace MonoEngine
 
         private void UpdateWorld(GameTime gameTime)
         {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            TimeManager.AddTime(deltaTime);
+
             for (int i = BehaviourList.Count - 1; i >= 0; i--)
             {
                 Behaviour behaviour = BehaviourList[i];
@@ -208,7 +233,10 @@ namespace MonoEngine
                     continue;
                 }
 
-                if (!behaviour.Enabled) continue;
+                if (!behaviour.Enabled)
+                {
+                    continue;
+                }
 
                 if (!behaviour.Started)
                 {
@@ -232,7 +260,10 @@ namespace MonoEngine
                     continue;
                 }
 
-                if (!renderer.IsVisible() || !renderer.Enabled) continue;
+                if (!renderer.IsVisible() || !renderer.Enabled)
+                {
+                    continue;
+                }
 
                 renderer.Draw();
             }
@@ -241,11 +272,13 @@ namespace MonoEngine
         private void LoadScene()
         {
             GameObject playerObject = new GameObject("Player");
-            playerObject.GetOrAddComponent<PlayerScript>();
+            PlayerScript player = playerObject.AddComponent<PlayerScript>();
 
             GameObject gunObject = new GameObject("Gun");
-            gunObject.AddComponent<GunScript>();
+            MP5 weapon = gunObject.AddComponent<MP5>();
             gunObject.Parent = playerObject;
+
+            player.DeployWeapon(weapon);
 
             GameObject cameraObject = new GameObject("Camera");
             cameraObject.AddComponent<Camera>();
@@ -258,7 +291,6 @@ namespace MonoEngine
             groundTransform.Scale = new Vector2(50.0f, 0.5f);
 
             RectangleRenderer groundRectangleRenderer = groundObject.AddComponent<RectangleRenderer>();
-            groundRectangleRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             groundObject.AddComponent<ColliderBox>();
 
@@ -269,9 +301,9 @@ namespace MonoEngine
             rightWallTransform.Scale = new Vector2(0.5f, 50.0f);
 
             RectangleRenderer rightWallRenderer = rightWallObject.AddComponent<RectangleRenderer>();
-            rightWallRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             rightWallObject.AddComponent<ColliderBox>();
+            rightWallObject.AddComponent<Ladder>();
 
             GameObject jumpTestWallObject = new GameObject("JumpTestWall");
 
@@ -280,7 +312,6 @@ namespace MonoEngine
             jumpTestWallTransform.Scale = new Vector2(0.5f, 49.0f);
 
             RectangleRenderer jumpTestWallRenderer = jumpTestWallObject.AddComponent<RectangleRenderer>();
-            jumpTestWallRenderer.Origin = new Vector2(0.5f, 0.5f);
 
             jumpTestWallObject.AddComponent<ColliderBox>();
         }

@@ -3,26 +3,17 @@ using Microsoft.Xna.Framework;
 
 namespace MonoEngine.Class
 {
-    public sealed class RectangleRenderer : Renderer
+    public sealed class SpriteRenderer : Renderer
     {
         public Texture2D Texture;
-        public Vector2 Origin = Vector2.Zero;
+        public Vector2 Origin = new Vector2(0.5f, 0.5f);
         public Color TextureColor = Color.White;
         public int SortingLayer = 0;
-        public bool Visible = true;
-
-        public Transform transform;
-
-        public override void Awake()
-        {
-            Texture = MonoEngine.WhitePixel;
-
-            transform = GetOrAddComponent<Transform>();
-        }
-
+        public bool FlipX = false, FlipY = false, Visible = true;
+        
         public override bool IsVisible()
         {
-            return Visible && spriteBatch != null && TextureColor.A != 0;
+            return Visible && Texture != null && spriteBatch != null && TextureColor.A != 0;
         }
 
         public override void Draw()
@@ -39,9 +30,17 @@ namespace MonoEngine.Class
                 -transform.Rotation,
                 pixelOrigin,
                 pixelSize,
-                SpriteEffects.None,
+                GetSpriteEffect(),
                 SortingLayer
             );
+        }
+
+        private SpriteEffects GetSpriteEffect()
+        {
+            SpriteEffects flag = SpriteEffects.None;
+            if (FlipX) flag |= SpriteEffects.FlipHorizontally;
+            if (FlipY) flag |= SpriteEffects.FlipVertically;
+            return flag;
         }
     }
 }

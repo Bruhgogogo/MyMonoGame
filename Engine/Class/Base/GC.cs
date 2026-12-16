@@ -4,16 +4,17 @@ namespace MonoEngine.Class
 {
     public sealed class GCObject
     {
-        private MonoObject objectToGC;
-        private DateTime timeStamp;
-        private float lifeTime { get; }
-        
+        private readonly MonoObject objectToGC;
 
-        public GCObject(MonoObject monoObject, float lifeTime)
+        private readonly DateTime timeStamp;
+
+        private readonly float lifeTime;       
+
+        public GCObject(MonoObject monoObject, float life)
         {
             objectToGC = monoObject;
             timeStamp = DateTime.Now;
-            this.lifeTime = lifeTime;
+            lifeTime = life;
         }
 
         public bool ShouldDestroy()

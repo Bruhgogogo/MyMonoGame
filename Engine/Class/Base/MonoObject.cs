@@ -6,7 +6,10 @@
 
         public void Destroy()
         {
-            if (Destroyed) return;
+            if (Destroyed)
+            {
+                return;
+            }
             Destroyed = true;
             OnDestroy();
         }

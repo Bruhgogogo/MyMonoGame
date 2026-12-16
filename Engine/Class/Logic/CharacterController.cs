@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace MonoEngine.Class
 {
-    public sealed class CharacterController : PhysicsBody3D
+    public sealed class CharacterController : PhysicsBody
     {
         public bool IsGrounded { get; private set; }
 
@@ -35,14 +35,20 @@ namespace MonoEngine.Class
         {
             IsGrounded = false;
 
-            if (results.Count == 0) return;
+            if (results.Count == 0)
+            {
+                return;
+            } 
+                
 
             foreach (var result in results)
             {
                 transform.Position += result.MinimumTranslationVector;
 
                 if (Vector2.Dot(result.Normal, Vector2Ex.Up) > maxSlopeAngle)
+                {
                     IsGrounded = true;
+                }
             }
         }
 
@@ -57,13 +63,18 @@ namespace MonoEngine.Class
                 foreach (var result in results)
                 {
                     float normalVelocity = Vector2.Dot(copyVelocity, result.Normal);
-                    if (normalVelocity >= 0f) continue;
+                    if (normalVelocity >= 0f)
+                    {
+                        continue;
+                    }
 
                     copyVelocity -= result.Normal * normalVelocity;
 
                     float adjust = Vector2.Dot(copyVelocity, result.Normal);
                     if (adjust < 0f)
+                    {
                         copyVelocity -= result.Normal * adjust;
+                    }
                 }
             }
 
