@@ -14,7 +14,7 @@ namespace MyMonoGame.Class
         {
             transform = GetOrAddComponent<Transform>();
         }
-
+        
         public Vector2 GetLadderDirection()
         {
             return transform.Up;

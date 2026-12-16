@@ -1,25 +1,29 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 
 namespace MonoEngine.MonoUtils
 {
     public static class MathFEx
     {
+        public const float HalfPi = MathF.PI * 0.5f;
         public const float Deg2Rad = MathF.PI / 180.0f;
         public const float Rad2Deg = 180.0f / MathF.PI;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Clamp01(float value)
         {
             return value < 0f ? 0f : (value > 1f ? 1f : value);
         }
 
-        public static float Repeat(float t, float length)
-        {
-            return Clamp(t - (float)Math.Floor(t / length) * length, 0f, length);
-        }
-
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Clamp(float value, float min, float max)
         {
             return value < min ? min : (value > max ? max : value);
+        }
+
+        public static float Repeat(float t, float length)
+        {
+            return Clamp(t - (float)Math.Floor(t / length) * length, 0f, length);
         }
 
         public static float MoveTowards(float current, float target, float maxDelta)
@@ -57,11 +61,13 @@ namespace MonoEngine.MonoUtils
             return SmoothDamp(current, target, ref velocity, smoothTime, float.PositiveInfinity, deltaTime);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Lerp(float a, float b, float t)
         {
             return a + (b - a) * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float InverseLerp(float a, float b, float value)
         {
             if (a != b)
@@ -71,6 +77,7 @@ namespace MonoEngine.MonoUtils
             return 0f;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Remap(float iMin, float iMax, float oMin, float oMax, float value)
         {
             float t = (value - iMin) / (iMax - iMin);
@@ -83,16 +90,19 @@ namespace MonoEngine.MonoUtils
             return length - MathF.Abs(t - length);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseQuadIn(float t)
         {
             return t * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseQuadOut(float t)
         {
             return t * (2f - t);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseQuadInOut(float t)
         {
             if (t < 0.5f)
@@ -102,17 +112,20 @@ namespace MonoEngine.MonoUtils
             return -1f + (4f - 2f * t) * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseCubicIn(float t)
         {
             return t * t * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseCubicOut(float t)
         {
             float f = t - 1f;
             return f * f * f + 1f;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseCubicInOut(float t)
         {
             if (t < 0.5f)
@@ -125,12 +138,12 @@ namespace MonoEngine.MonoUtils
 
         public static float EaseSineIn(float t)
         {
-            return 1f - MathF.Cos(t * MathF.PI * 0.5f);
+            return 1f - MathF.Cos(t * HalfPi);
         }
 
         public static float EaseSineOut(float t)
         {
-            return MathF.Sin(t * MathF.PI * 0.5f);
+            return MathF.Sin(t * HalfPi);
         }
 
         public static float EaseSineInOut(float t)
@@ -181,7 +194,7 @@ namespace MonoEngine.MonoUtils
             {
                 return t;
             }
-            return -MathF.Pow(2f, 10f * (t - 1f)) * MathF.Sin((t - 1.075f) * (2f * MathF.PI) / 0.3f);
+            return -MathF.Pow(2f, 10f * (t - 1f)) * MathF.Sin((t - 1.075f) * MathF.Tau / 0.3f);
         }
 
         public static float EaseElasticOut(float t)
@@ -190,7 +203,7 @@ namespace MonoEngine.MonoUtils
             {
                 return t;
             }
-            return MathF.Pow(2f, -10f * t) * MathF.Sin((t - 0.075f) * (2f * MathF.PI) / 0.3f) + 1f;
+            return MathF.Pow(2f, -10f * t) * MathF.Sin((t - 0.075f) * MathF.Tau / 0.3f) + 1f;
         }
 
         public static float EaseElasticInOut(float t)
@@ -201,36 +214,34 @@ namespace MonoEngine.MonoUtils
             }
             if (t < 0.5f)
             {
-                return -0.5f * MathF.Pow(2f, 20f * t - 10f) * MathF.Sin((20f * t - 11.125f) * (2f * MathF.PI) / 0.45f);
+                return -0.5f * MathF.Pow(2f, 20f * t - 10f) * MathF.Sin((20f * t - 11.125f) * MathF.Tau / 0.45f);
             }
-            return 0.5f * MathF.Pow(2f, -20f * t + 10f) * MathF.Sin((20f * t - 11.125f) * (2f * MathF.PI) / 0.45f) + 1f;
+            return 0.5f * MathF.Pow(2f, -20f * t + 10f) * MathF.Sin((20f * t - 11.125f) * MathF.Tau / 0.45f) + 1f;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseSquareIn(float t)
         {
-            {
-                return t * t;
-            }
+            return t * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseSquareOut(float t)
         {
-            {
-                return t * (2f - t);
-            }
+            return t * (2f - t);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EaseSquareInOut(float t)
         {
+            if (t < 0.5f)
             {
-                if (t < 0.5f)
-                {
-                    return 2f * t * t;
-                }
-                return -1f + (4f - 2f * t) * t;
+                return 2f * t * t;
             }
+            return -1f + (4f - 2f * t) * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float SmoothStep(float t)
         {
             return t * t * (3f - 2f * t);
@@ -274,14 +285,17 @@ namespace MonoEngine.MonoUtils
 
     public static class MathEx
     {
+        public const double HalfPi = Math.PI * 0.5;
         public const double Deg2Rad = Math.PI / 180.0;
         public const double Rad2Deg = 180.0 / Math.PI;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double Clamp01(double value)
         {
             return value < 0.0 ? 0.0 : (value > 1.0 ? 1.0 : value);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double Clamp(double value, double min, double max)
         {
             return value < min ? min : (value > max ? max : value);
@@ -332,11 +346,13 @@ namespace MonoEngine.MonoUtils
             return SmoothDamp(current, target, ref velocity, smoothTime, deltaTime);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double Lerp(double a, double b, double t)
         {
             return a + (b - a) * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double InverseLerp(double a, double b, double value)
         {
             if (a != b)
@@ -346,6 +362,7 @@ namespace MonoEngine.MonoUtils
             return 0.0;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double Remap(double iMin, double iMax, double oMin, double oMax, double value)
         {
             double t = (value - iMin) / (iMax - iMin);
@@ -358,16 +375,19 @@ namespace MonoEngine.MonoUtils
             return length - Math.Abs(t - length);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseQuadIn(double t)
         {
             return t * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseQuadOut(double t)
         {
             return t * (2.0 - t);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseQuadInOut(double t)
         {
             if (t < 0.5)
@@ -377,17 +397,20 @@ namespace MonoEngine.MonoUtils
             return -1.0 + (4.0 - 2.0 * t) * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseCubicIn(double t)
         {
             return t * t * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseCubicOut(double t)
         {
             double f = t - 1.0;
             return f * f * f + 1.0;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseCubicInOut(double t)
         {
             if (t < 0.5)
@@ -400,12 +423,12 @@ namespace MonoEngine.MonoUtils
 
         public static double EaseSineIn(double t)
         {
-            return 1.0 - Math.Cos(t * Math.PI * 0.5);
+            return 1.0 - Math.Cos(t * HalfPi);
         }
 
         public static double EaseSineOut(double t)
         {
-            return Math.Sin(t * Math.PI * 0.5);
+            return Math.Sin(t * HalfPi);
         }
 
         public static double EaseSineInOut(double t)
@@ -456,7 +479,7 @@ namespace MonoEngine.MonoUtils
             {
                 return t;
             }
-            return -Math.Pow(2.0, 10.0 * (t - 1.0)) * Math.Sin((t - 1.075) * (2.0 * Math.PI) / 0.3);
+            return -Math.Pow(2.0, 10.0 * (t - 1.0)) * Math.Sin((t - 1.075) * Math.Tau / 0.3);
         }
 
         public static double EaseElasticOut(double t)
@@ -465,7 +488,7 @@ namespace MonoEngine.MonoUtils
             {
                 return t;
             }
-            return Math.Pow(2.0, -10.0 * t) * Math.Sin((t - 0.075) * (2.0 * Math.PI) / 0.3) + 1.0;
+            return Math.Pow(2.0, -10.0 * t) * Math.Sin((t - 0.075) * Math.Tau / 0.3) + 1.0;
         }
 
         public static double EaseElasticInOut(double t)
@@ -476,36 +499,34 @@ namespace MonoEngine.MonoUtils
             }
             if (t < 0.5)
             {
-                return -0.5 * Math.Pow(2.0, 20.0 * t - 10.0) * Math.Sin((20.0 * t - 11.125) * (2.0 * Math.PI) / 0.45);
+                return -0.5 * Math.Pow(2.0, 20.0 * t - 10.0) * Math.Sin((20.0 * t - 11.125) * Math.Tau / 0.45);
             }
-            return 0.5 * Math.Pow(2.0, -20.0 * t + 10.0) * Math.Sin((20.0 * t - 11.125) * (2.0 * Math.PI) / 0.45) + 1.0;
+            return 0.5 * Math.Pow(2.0, -20.0 * t + 10.0) * Math.Sin((20.0 * t - 11.125) * Math.Tau / 0.45) + 1.0;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseSquareIn(double t)
         {
-            {
-                return t * t;
-            }
+            return t * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseSquareOut(double t)
         {
-            {
-                return t * (2.0 - t);
-            }
+            return t * (2.0 - t);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double EaseSquareInOut(double t)
         {
+            if (t < 0.5)
             {
-                if (t < 0.5)
-                {
-                    return 2.0 * t * t;
-                }
-                return -1.0 + (4.0 - 2.0 * t) * t;
+                return 2.0 * t * t;
             }
+            return -1.0 + (4.0 - 2.0 * t) * t;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double SmoothStep(double t)
         {
             return t * t * (3.0 - 2.0 * t);

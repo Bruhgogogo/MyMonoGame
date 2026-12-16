@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
+using MonoGame.Extended;
 using MyMonoGame.Class;
 
 using System;
@@ -11,7 +12,7 @@ using System.Collections.Generic;
 
 namespace MonoEngine
 {
-    public sealed class Time
+    public sealed class MonoTime
     {
         private float time = 0.0f;
         private float unscaledTime = 0.0f;
@@ -88,7 +89,7 @@ namespace MonoEngine
         static public List<Behaviour> BehaviourList { get; private set; }
         static public List<GCObject> PendingGCList { get; private set; }
         static public ContentManager ResourceManager { get; private set; }
-        static public Time TimeManager { get; private set; }
+        static public MonoTime TimeManager { get; private set; }
 
         static private MonoEngine MainGameInstance;
         static private PhysicalEngine physicalEngine;
@@ -138,7 +139,7 @@ namespace MonoEngine
             BehaviourList = new List<Behaviour>(DEFAULT_BEHAVIOUR_LIST_SIZE);
             PendingGCList = new List<GCObject>(DEFAULT_GC_LIST_SIZE);
 
-            TimeManager = new Time();
+            TimeManager = new MonoTime();
 
             LoadScene();
         }
@@ -206,7 +207,10 @@ namespace MonoEngine
             {
                 Behaviour behaviour = BehaviourList[i];
 
-                if (!behaviour || !behaviour.Enabled) continue;
+                if (!behaviour || !behaviour.Enabled)
+                {
+                    continue;
+                }
 
                 behaviour.FixedUpdate(gameTime);
             }

@@ -15,8 +15,12 @@ namespace MyMonoGame.Class
         public const float MOA2Rad = 0.00029088821f;
         public const float Rad2MOA = 3437.7468f;
 
-        private const int NO_OPERATION = 0;
-        private const int ON_HIT_STOP_REFLECTION = -1;
+        [Flags]
+        private enum OnHitOperations : uint
+        {
+            NO_OPERATION = 0,
+            STOP_RELFECTION = 1 << 0,
+        }
 
         public static int MAX_REFLECTIONS = 3;
         public static float REFLECTION_DISTANCE_DECAY = 0.7f;
@@ -24,9 +28,11 @@ namespace MyMonoGame.Class
         public static float REFLECT_COS_THRESHOLD = MathF.Cos(60.0f * MathFEx.Deg2Rad);
         public static float REFLECT_CHANCE_SHARPNESS = 0.8f;
 
+        private static MonoRandom random = new MonoRandom();
+
         private static float ComputeRandomFactor()
         {
-            return Random.Shared.NextSingle() * 2.0f - 1.0f;
+            return MathFEx.Remap(0.0f, 1.0f, -1.0f, 1.0f, random.NextFloat());
         }
 
         private static float ComputeHalfAngle(float MOA)
@@ -36,22 +42,22 @@ namespace MyMonoGame.Class
 
         private static float ComputeReflectChance(Vector2 incomingDir, Vector2 normal)
         {
-            float cos = MathHelper.Clamp(-Vector2.Dot(incomingDir, normal), 0f, 1f);
-
+            float cos = MathFEx.Clamp(-Vector2.Dot(incomingDir, normal), 0f, 1f);
+            
             if (cos >= REFLECT_COS_THRESHOLD)
             {
                 return 0f;
             }
 
             float t = (REFLECT_COS_THRESHOLD - cos) / REFLECT_COS_THRESHOLD;
-            return MathHelper.Clamp(MathF.Pow(t, REFLECT_CHANCE_SHARPNESS), 0f, 1f);
+            return MathFEx.Clamp(MathF.Pow(t, REFLECT_CHANCE_SHARPNESS), 0f, 1f);
         }
 
-        private static int OnHit(RaycastResult raycastResult)
+        private static OnHitOperations OnHit(RaycastResult raycastResult)
         {
             Debug.WriteLine(raycastResult.ContactPoint);
 
-            return NO_OPERATION;
+            return OnHitOperations.NO_OPERATION;
         }
 
         public static void FireBullet(Vector2 origin, Vector2 direction, float maxDistance, float MOA, int numOfBullets)
@@ -76,11 +82,11 @@ namespace MyMonoGame.Class
                         return;
                     }
 
-                    int hitResult = OnHit(raycastResult);
-                    if (hitResult != ON_HIT_STOP_REFLECTION)
+                    OnHitOperations hitResult = OnHit(raycastResult);
+                    if (!hitResult.HasFlag(OnHitOperations.STOP_RELFECTION))
                     {
                         float chance = ComputeReflectChance(nextDirection, raycastResult.Normal);
-                        if (Random.Shared.NextSingle() >= chance)
+                        if (!random.Chance(chance))
                         {
                             return;
                         }
