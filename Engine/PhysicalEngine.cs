@@ -17,7 +17,7 @@ namespace MonoEngine
         Exclude,
         Include,
     }
-
+    
     public enum PhysicsBroadphaseFilter
     {
         Static,
@@ -70,7 +70,14 @@ namespace MonoEngine
         public PhysicsFilter FilterType;
         public PhysicsBroadphaseFilter BroadPhaseFilterType;
 
-        public RaycastParams(HashSet<MonoCollisionActor> filterColliders, PhysicsFilter filterType, PhysicsBroadphaseFilter broadPhaseFilterType)
+        public RaycastParams()
+        {
+            FilterColliders = new HashSet<MonoCollisionActor>();
+            FilterType = PhysicsFilter.Exclude;
+            BroadPhaseFilterType = PhysicsBroadphaseFilter.All;
+        }
+
+        public RaycastParams(HashSet<MonoCollisionActor> filterColliders, PhysicsFilter filterType = PhysicsFilter.Exclude, PhysicsBroadphaseFilter broadPhaseFilterType = PhysicsBroadphaseFilter.All)
         {
             FilterColliders = filterColliders;
             FilterType = filterType;
@@ -111,7 +118,14 @@ namespace MonoEngine
         public PhysicsFilter FilterType;
         public PhysicsBroadphaseFilter BroadPhaseFilterType;
 
-        public OverlapParams(HashSet<MonoCollisionActor> filterColliders, PhysicsFilter filterType, PhysicsBroadphaseFilter broadPhaseFilterType)
+        public OverlapParams()
+        {
+            FilterColliders = new HashSet<MonoCollisionActor>();
+            FilterType = PhysicsFilter.Exclude;
+            BroadPhaseFilterType = PhysicsBroadphaseFilter.All;
+        }
+
+        public OverlapParams(HashSet<MonoCollisionActor> filterColliders, PhysicsFilter filterType = PhysicsFilter.Exclude, PhysicsBroadphaseFilter broadPhaseFilterType = PhysicsBroadphaseFilter.All)
         {
             FilterColliders = filterColliders;
             FilterType = filterType;

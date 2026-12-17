@@ -576,7 +576,7 @@ namespace MonoEngine.MonoUtils
             t = Repeat(t, length * 2.0);
             return length - Math.Abs(t - length);
         }
-
+        
         /// <summary>
         /// Quadratic ease-in.
         /// </summary>

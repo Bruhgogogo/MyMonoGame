@@ -4,6 +4,8 @@ using MonoEngine;
 using MonoEngine.Class;
 using MonoEngine.MonoUtils;
 
+using Engine = MonoEngine.MonoEngine;
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -19,20 +21,21 @@ namespace MyMonoGame.Class
         private enum OnHitOperations : uint
         {
             NO_OPERATION = 0,
-            STOP_RELFECTION = 1 << 0,
+            DESTROY_BULLET = 1 << 0,
+            STOP_RELFECTION = 1 << 1,
         }
 
         public static int MAX_REFLECTIONS = 3;
         public static float REFLECTION_DISTANCE_DECAY = 0.7f;
 
         public static float REFLECT_COS_THRESHOLD = MathF.Cos(60.0f * MathFEx.Deg2Rad);
-        public static float REFLECT_CHANCE_SHARPNESS = 0.8f;
+        public static float REFLECT_CHANCE_SHARPNESS = 1.0f;
 
-        private static MonoRandom random = new MonoRandom();
+        private static HashSet<MonoCollisionActor> filter = new HashSet<MonoCollisionActor>();
 
         private static float ComputeRandomFactor()
         {
-            return MathFEx.Remap(0.0f, 1.0f, -1.0f, 1.0f, random.NextFloat());
+            return MathFEx.Remap(0.0f, 1.0f, -1.0f, 1.0f, Engine.SharedMonoRandom.NextFloat());
         }
 
         private static float ComputeHalfAngle(float MOA)
@@ -71,7 +74,7 @@ namespace MyMonoGame.Class
                 Vector2 nextOrigin = origin;
                 Vector2 nextDirection = Vector2Ex.Rotate(direction, halfAngle * randomFactor);
 
-                HashSet<MonoCollisionActor> filter = new HashSet<MonoCollisionActor>();
+                filter.Clear();
                 RaycastParams raycastParams = new RaycastParams(filter, PhysicsFilter.Exclude, PhysicsBroadphaseFilter.All);
 
                 for (int j = 0; j < MAX_REFLECTIONS; j++)
@@ -79,16 +82,22 @@ namespace MyMonoGame.Class
                     RaycastResult raycastResult = PhysicalEngine.Raycast(nextOrigin, nextDirection * nextDistance, raycastParams);
                     if (!raycastResult.Hit)
                     {
-                        return;
+                        continue;
                     }
 
                     OnHitOperations hitResult = OnHit(raycastResult);
+
+                    if (hitResult.HasFlag(OnHitOperations.DESTROY_BULLET))
+                    {
+                        continue;
+                    }
+
                     if (!hitResult.HasFlag(OnHitOperations.STOP_RELFECTION))
                     {
                         float chance = ComputeReflectChance(nextDirection, raycastResult.Normal);
-                        if (!random.Chance(chance))
+                        if (!Engine.SharedMonoRandom.Chance(chance))
                         {
-                            return;
+                            continue;
                         }
 
                         nextOrigin = raycastResult.ContactPoint;

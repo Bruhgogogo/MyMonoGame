@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using MonoEngine.Class;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace MonoEngine.MonoUtils
 {
@@ -47,7 +48,7 @@ namespace MonoEngine.MonoUtils
             Vector2 direction = target - current;
             float distance = direction.Length();
 
-            if (distance <= maxDistanceDelta || distance == 0f)
+            if (distance <= maxDistanceDelta || distance == 0.0f)
             {
                 return target;
             }
@@ -60,9 +61,9 @@ namespace MonoEngine.MonoUtils
         /// </summary>
         public static Vector2 SmoothDamp(Vector2 current, Vector2 target, ref Vector2 currentVelocity, float smoothTime, float maxSpeed, float deltaTime)
         {
-            float omega = 2f / smoothTime;
+            float omega = 2.0f / smoothTime;
             float x = omega * deltaTime;
-            float exp = 1f / (1f + x + 0.48f * x * x + 0.235f * x * x * x);
+            float exp = 1.0f / (1.0f + x + 0.48f * x * x + 0.235f * x * x * x);
 
             Vector2 change = current - target;
             Vector2 originalTo = target;
@@ -80,7 +81,7 @@ namespace MonoEngine.MonoUtils
             currentVelocity = (currentVelocity - omega * temp) * exp;
             Vector2 output = target + (change + temp) * exp;
 
-            if (Vector2.Dot(originalTo - current, output - originalTo) > 0f)
+            if (Vector2.Dot(originalTo - current, output - originalTo) > 0.0f)
             {
                 output = originalTo;
                 currentVelocity = (output - originalTo) / deltaTime;
@@ -133,7 +134,7 @@ namespace MonoEngine.MonoUtils
         /// </summary>
         public static Vector2 Reflect(Vector2 direction, Vector2 normal)
         {
-            return direction - 2f * Vector2.Dot(direction, normal) * normal;
+            return direction - 2.0f * Vector2.Dot(direction, normal) * normal;
         }
 
         /// <summary>
@@ -218,6 +219,7 @@ namespace MonoEngine.MonoUtils
         /// <summary>
         /// Returns a vector perpendicular to the input, rotated clockwise.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 PerpendicularClockwise(Vector2 vector)
         {
             return new Vector2(-vector.Y, vector.X);
@@ -226,6 +228,7 @@ namespace MonoEngine.MonoUtils
         /// <summary>
         /// Returns a vector perpendicular to the input, rotated counter-clockwise.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 PerpendicularCounterClockwise(Vector2 vector)
         {
             return new Vector2(vector.Y, -vector.X);
@@ -239,7 +242,7 @@ namespace MonoEngine.MonoUtils
             float dot = Vector2.Dot(vector, onto);
             float ontoLenSq = onto.LengthSquared();
 
-            if (ontoLenSq == 0f)
+            if (ontoLenSq == 0.0f)
             {
                 return Vector2.Zero;
             }
@@ -258,6 +261,7 @@ namespace MonoEngine.MonoUtils
         /// <summary>
         /// Returns the midpoint between two vectors.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Vector2 Midpoint(Vector2 a, Vector2 b)
         {
             return (a + b) * 0.5f;
@@ -276,7 +280,7 @@ namespace MonoEngine.MonoUtils
         /// </summary>
         public static Vector2 SmoothStep(Vector2 a, Vector2 b, float t)
         {
-            t = t * t * (3f - 2f * t);
+            t = MathFEx.SmoothStep(t);
 
             return new Vector2(
                 a.X + (b.X - a.X) * t,

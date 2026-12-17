@@ -18,12 +18,26 @@ namespace MonoEngine.MonoUtils
         /// </summary>
         public int seed { get; private set; }
 
+        private static int MixSeed(int seed)
+        {
+            unchecked
+            {
+                uint x = (uint)seed;
+                x ^= x >> 16;
+                x *= 0x7feb352d;
+                x ^= x >> 15;
+                x *= 0x846ca68b;
+                x ^= x >> 16;
+                return (int)x;
+            }
+        }
+
         /// <summary>
-        /// Creates a new MonoRandom instance using a time-based seed.
+        /// Creates a new MonoRandom instance using a time-based seed with a simple mix compute.
         /// </summary>
         public MonoRandom()
         {
-            seed = Environment.TickCount;
+            seed = MixSeed(Environment.TickCount);
             random = new Random(seed);
         }
 
@@ -38,9 +52,9 @@ namespace MonoEngine.MonoUtils
         }
 
         /// <summary>
-        /// Creates a copy of this MonoRandom instance with the same seed.
+        /// Creates a copy of this MonoRandom instance with the same seed. Not include the Random's internel state.
         /// </summary>
-        public MonoRandom Clone()
+        public MonoRandom Fork()
         {
             return new MonoRandom(seed);
         }
@@ -88,7 +102,7 @@ namespace MonoEngine.MonoUtils
         }
 
         /// <summary>
-        /// Returns a random integer in the specified range.
+        /// Returns a random integer in the specified range. [min-max] INCLUDE MAX!
         /// </summary>
         public int NextInteger(int min, int max)
         {
@@ -97,13 +111,21 @@ namespace MonoEngine.MonoUtils
                 (min, max) = (max, min);
             }
 
-            return random.Next(min, max);
+            return random.Next(min, max + 1);
         }
 
         /// <summary>
-        /// Returns a random boolean value.
+        /// Returns a random boolean value, has 50% chance to be true or false, use random float inside.
         /// </summary>
         public bool NextBool()
+        {
+            return random.NextSingle() < 0.5f;
+        }
+
+        /// <summary>
+        /// Returns a random boolean value, has 50% chance to be true or false, use random double inside.
+        /// </summary>
+        public bool NextBoolDouble()
         {
             return random.NextDouble() < 0.5;
         }
@@ -113,7 +135,7 @@ namespace MonoEngine.MonoUtils
         /// </summary>
         public bool Chance(float probability)
         {
-            return random.NextSingle() <= probability;
+            return random.NextSingle() < probability;
         }
 
         /// <summary>
@@ -121,7 +143,7 @@ namespace MonoEngine.MonoUtils
         /// </summary>
         public bool Chance(double probability)
         {
-            return random.NextDouble() <= probability;
+            return random.NextDouble() < probability;
         }
 
         /// <summary>

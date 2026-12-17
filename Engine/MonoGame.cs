@@ -48,13 +48,13 @@ namespace MonoEngine
         {
             get
             {
-                return new Vector2(Graphics.GraphicsDevice.Viewport.Width, Graphics.GraphicsDevice.Viewport.Height);
+                return new Vector2(graphics.GraphicsDevice.Viewport.Width, graphics.GraphicsDevice.Viewport.Height);
             }
             set
             {
-                Graphics.PreferredBackBufferWidth = (int)value.X;
-                Graphics.PreferredBackBufferHeight = (int)value.Y;
-                Graphics.ApplyChanges();
+                graphics.PreferredBackBufferWidth = (int)value.X;
+                graphics.PreferredBackBufferHeight = (int)value.Y;
+                graphics.ApplyChanges();
             }
         }
 
@@ -65,11 +65,11 @@ namespace MonoEngine
         {
             get
             {
-                return MainGameInstance.Window.AllowUserResizing;
+                return mainGameInstance.Window.AllowUserResizing;
             }
             set
             {
-                MainGameInstance.Window.AllowUserResizing = value;
+                mainGameInstance.Window.AllowUserResizing = value;
             }
         }
 
@@ -80,12 +80,12 @@ namespace MonoEngine
         {
             get
             {
-                return Graphics.IsFullScreen;
+                return graphics.IsFullScreen;
             }
             set
             {
-                Graphics.IsFullScreen = value;
-                Graphics.ApplyChanges();
+                graphics.IsFullScreen = value;
+                graphics.ApplyChanges();
             }
         }
 
@@ -96,11 +96,11 @@ namespace MonoEngine
         {
             get
             {
-                return MainGameInstance.TargetElapsedTime.Milliseconds;
+                return mainGameInstance.TargetElapsedTime.Milliseconds;
             }
             set
             {
-                MainGameInstance.TargetElapsedTime = TimeSpan.FromMilliseconds(value);
+                mainGameInstance.TargetElapsedTime = TimeSpan.FromMilliseconds(value);
             }
         }
 
@@ -118,9 +118,14 @@ namespace MonoEngine
         /// </summary>
         static public MonoTime TimeManager { get; private set; }
 
-        static private MonoEngine MainGameInstance;
+        /// <summary>
+        /// Shared MonoRandom instance.
+        /// </summary>
+        static public MonoRandom SharedMonoRandom { get; private set; }
+
+        static private MonoEngine mainGameInstance;
         static private PhysicalEngine physicalEngine;
-        static private GraphicsDeviceManager Graphics;
+        static private GraphicsDeviceManager graphics;
 
         /// <summary>
         /// Conversion factor from meters to pixels.
@@ -142,7 +147,7 @@ namespace MonoEngine
 
         public MonoEngine()
         {
-            Graphics = new GraphicsDeviceManager(this);
+            graphics = new GraphicsDeviceManager(this);
 
             physicalEngine = new PhysicalEngine();
 
@@ -150,11 +155,11 @@ namespace MonoEngine
             IsMouseVisible = true;
 
             ResourceManager = Content;
-            MainGameInstance = this;
+            mainGameInstance = this;
 
-            Graphics.PreferredBackBufferHeight = DEFAULT_WINDOW_HEIGHT;
-            Graphics.PreferredBackBufferWidth = DEFAULT_WINDOW_WIDTH;
-            Graphics.SynchronizeWithVerticalRetrace = false;
+            graphics.PreferredBackBufferHeight = DEFAULT_WINDOW_HEIGHT;
+            graphics.PreferredBackBufferWidth = DEFAULT_WINDOW_WIDTH;
+            graphics.SynchronizeWithVerticalRetrace = false;
 
             IsFixedTimeStep = true;
             TargetElapsedTime = TimeSpan.FromMilliseconds(1000 / 60);
@@ -174,6 +179,7 @@ namespace MonoEngine
             PendingGCList = new List<GCObject>(DEFAULT_GC_LIST_SIZE);
 
             TimeManager = new MonoTime();
+            SharedMonoRandom = new MonoRandom();
 
             LoadScene();
         }

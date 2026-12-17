@@ -2,6 +2,7 @@
 using MonoGame.Extended;
 using MonoGame.Extended.Collisions;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace MonoEngine.Class
 {
@@ -214,6 +215,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests whether this collider's shape intersects another collider's shape.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IntersectsWith(Collider otherCollider)
         {
             return Shape.Intersects(otherCollider.Shape);
@@ -222,6 +224,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests whether this collider's shape intersects a line.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IntersectsWith(Line2D line2D)
         {
             return Shape.Intersects(line2D);
@@ -230,6 +233,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests whether this collider's shape intersects a line segment.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IntersectsWith(LineSegment2D lineSegment2D)
         {
             return Shape.Intersects(lineSegment2D);
@@ -238,6 +242,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests whether this collider's shape intersects a ray.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IntersectsWith(Ray2D ray2D)
         {
             return Shape.Intersects(ray2D);
@@ -246,6 +251,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests intersection with a line segment and returns the entry and exit parametric times.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IntersectsWith(LineSegment2D lineSegment2D, out float? TimeMin, out float? TimeMax)
         {
             return Shape.Intersects(lineSegment2D, out TimeMin, out TimeMax);
@@ -254,6 +260,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests intersection with a ray and returns the entry and exit parametric times.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IntersectsWith(Ray2D ray2D, out float? TimeMin, out float? TimeMax)
         {
             return Shape.Intersects(ray2D, out TimeMin, out TimeMax);
@@ -262,6 +269,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests whether this collider's bounding box intersects another collider's bounding box.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool BoundingBoxIntersectsWith(Collider otherCollider)
         {
             return Shape.BoundingBox.Intersects(otherCollider.Shape.BoundingBox);
@@ -270,6 +278,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Tests whether this collider's bounding box intersects a line segment's bounds.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool BoundingBoxIntersectsWith(LineSegment2D lineSegment2D)
         {
             return Shape.BoundingBox.Intersects(lineSegment2D.GetBounds());
@@ -278,6 +287,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Resolves a collision between this collider's shape and another collider's shape.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ResovleCollision(Collider otherCollider, out CollisionResult2D result)
         {
             return Shape.TryGetCollision(otherCollider.Shape, out result);
@@ -286,6 +296,7 @@ namespace MonoEngine.Class
         /// <summary>
         /// Resolves a collision between this collider's bounding box and another collider's bounding box.
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ResovleBoundingBoxCollision(Collider otherCollider, out CollisionResult2D result)
         {
             return Shape.BoundingBox.TryGetCollision(otherCollider.Shape.BoundingBox, out result);
